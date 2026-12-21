@@ -11,7 +11,6 @@ import type { JourneyContent } from "@/types/journey";
 const artwork = {
   guides: "/design/8027aac7c25999b5.svg",
   marker: "/design/d3ab833905c39f80.svg",
-  connector: "/design/f176fb2912f6f9b3.svg",
   poster: "/design/iq-emblem-poster.webp",
   video: "/design/iq-emblem.mp4",
 };
@@ -135,12 +134,9 @@ export function LeadJourney({ content }: { content: JourneyContent }) {
                   data-text-reveal-group
                 >
                   {index > 0 && (
-                    <SiteImage
-                      className="absolute start-(--connector-offset) top-[calc(-1*var(--connector-gap))] hidden journey-desktop:block"
-                      src={artwork.connector}
-                      width={63}
-                      height={56}
-                      alt=""
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute start-(--connector-offset) top-[calc(-1*var(--connector-gap))] hidden aspect-[62.8743/55.5] w-[63px] bg-contain bg-no-repeat journey-desktop:block journey-desktop:bg-[url(/design/f176fb2912f6f9b3.svg)]"
                     />
                   )}
                   <SiteImage

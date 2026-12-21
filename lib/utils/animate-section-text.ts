@@ -51,23 +51,30 @@ export function observeTextReveal(seen: WeakSet<Element>) {
     if (text.some(({ element }) => element.matches(":target"))) return;
 
     const animations: Animation[] = [];
+    const isAutomationCard = group.closest("[data-automation-card]") !== null;
     let position = 0;
 
     for (const { element, units } of text) {
       const kind = element.dataset.textReveal;
       const motion = kind === "heading" ? headingMotion : kind === "eyebrow" ? eyebrowMotion : copyMotion;
-      const keyframes = [
-        { opacity: 0, filter: `blur(${motion.blur}px)`, transform: `translate3d(0, ${motion.distance}px, 0)` },
-        { opacity: 1, filter: "blur(0px)", transform: "translate3d(0, 0, 0)" },
+      const movement = [
+        { opacity: 0, transform: `translate3d(0, ${motion.distance}px, 0)` },
+        { opacity: 1, transform: "translate3d(0, 0, 0)" },
       ];
+      const blur = [{ filter: `blur(${motion.blur}px)` }, { filter: "blur(0px)" }];
+      const keyframes = isAutomationCard ? movement : movement.map((frame, index) => ({ ...frame, ...blur[index] }));
 
       units.forEach((unit, index) => {
-        animations.push(unit.animate(keyframes, {
+        const timing = {
           duration: motion.duration,
           delay: position + index * wordStagger,
           easing: revealEasing,
-          fill: "both",
-        }));
+        };
+        animations.push(unit.animate(keyframes, { ...timing, fill: "both" }));
+        if (isAutomationCard) {
+          // Let Chrome composite movement and opacity independently of the blur paint.
+          animations.push(unit.animate(blur, timing));
+        }
       });
       position += Math.min(units.length * wordStagger, 180);
     }
