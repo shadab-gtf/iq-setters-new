@@ -1,4 +1,5 @@
 import { SiteImage } from "@/components/ui/site-image";
+import { RevealWords } from "@/components/ui/reveal-words";
 import { Heading, Paragraph } from "@/components/ui/typography";
 import type { FooterEntry, footerContent } from "@/lib/api/lower-content";
 
@@ -51,7 +52,7 @@ export function SiteFooter({ content }: SiteFooterProps) {
             {content.groups.map(({ name, entries }) => (
               <div key={name} className="min-w-0" data-text-reveal-group>
                 <Heading as="h2" size="inherit" className="flex items-center gap-2.5 text-xs/[1.25] tracking-[0.0833em] text-(color:--figma-white) uppercase [font-weight:var(--figma-weight-medium)] before:h-[11px] before:w-0.5 before:shrink-0 before:bg-(--figma-red)">
-                  <span data-text-reveal="heading">{name}</span>
+                  <span data-text-reveal="heading"><RevealWords>{name}</RevealWords></span>
                 </Heading>
                 <FooterList entries={entries} className="mt-[clamp(18px,3vw,40px)] grid gap-3 text-sm/[1.57]" />
               </div>

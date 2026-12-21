@@ -1,6 +1,7 @@
 import { SiteImage } from "@/components/ui/site-image";
 import type { supportContent } from "@/lib/api/lower-content";
 import { Card } from "@/components/ui/card";
+import { RevealWords } from "@/components/ui/reveal-words";
 import { Eyebrow, Heading, Paragraph } from "@/components/ui/typography";
 
 interface SupportProps {
@@ -45,11 +46,11 @@ export function Support({ content }: SupportProps) {
             <div className="grid max-w-[448px] gap-6 min-[576px]:max-w-[56%] lg:max-w-[448px] lg:gap-[38px]" data-text-reveal-group>
               <Eyebrow className="flex w-fit items-center gap-2.5 rounded-(--figma-radius-6) border border-(--figma-ink-20) bg-(--figma-blush) px-4 py-1.5 text-(color:--figma-ink) shadow-[1px_1px_5px_var(--figma-red-10)]">
                 <SiteImage src="/design/be3d8f02d1012d43.svg" width={20} height={19} alt="" />
-                <span data-text-reveal="eyebrow">{content.eyebrow}</span>
+                <span data-text-reveal="eyebrow"><RevealWords>{content.eyebrow}</RevealWords></span>
               </Eyebrow>
               <Heading as="h2" size="inherit" id="support-heading" className="text-[clamp(28px,3.5vw,36px)]/[1.15] tracking-[-0.0278em] text-(color:--figma-ink) [font-weight:var(--figma-weight-medium)]" data-text-reveal="heading">
-                <span className="mb-2 block text-[clamp(36px,4.4vw,48px)]/none text-(color:--figma-red)">{content.accent}</span>{" "}
-                {content.title}
+                <span className="mb-2 block text-[clamp(36px,4.4vw,48px)]/none text-(color:--figma-red)"><RevealWords>{content.accent}</RevealWords></span>{" "}
+                <RevealWords>{content.title}</RevealWords>
               </Heading>
               <Paragraph>
                 {content.description.map((line) => <span key={line} className="block" data-text-reveal="copy">{line}{" "}</span>)}

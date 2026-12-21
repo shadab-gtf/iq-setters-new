@@ -64,8 +64,13 @@ export function PageScrollbar() {
   }, []);
 
   return (
-    <div data-page-scrollbar className="fixed top-1/2 right-[clamp(12px,2.1vw,36px)] z-40 hidden h-[min(40dvh,20rem)] w-8 -translate-y-1/2 desktop:pointer-fine:data-scrollable:block forced-colors:hidden!">
-      <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-1/2 w-2.5 -translate-x-1/2 rounded-full bg-white/80" />
+    <div data-page-scrollbar className="fixed top-1/2 right-[clamp(12px,2.1vw,36px)] z-40 hidden h-[min(20dvh,10rem)] w-8 -translate-y-1/2 desktop:pointer-fine:data-scrollable:block forced-colors:hidden!">
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-1/2 w-5 -translate-x-1/2 rounded-full bg-(--figma-integration-hub)/65
+          backdrop-blur-[6px] [--scrollbar-glow:color-mix(in_srgb,var(--figma-journey-crimson)_20%,transparent)]
+          shadow-[0_0_22px_var(--scrollbar-glow),inset_0_0_10px_var(--scrollbar-glow),inset_0_1px_4px_#ffffffa6]"
+      />
       <input
         ref={controlRef}
         data-page-scrollbar-control
@@ -76,7 +81,13 @@ export function PageScrollbar() {
         max={100}
         step="any"
         defaultValue={0}
-        className="absolute inset-x-0 top-2 h-[calc(100%-1rem)] w-full cursor-ns-resize touch-none appearance-none rounded-sm bg-transparent [direction:ltr] [writing-mode:vertical-lr] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-action [&::-webkit-slider-runnable-track]:h-full [&::-webkit-slider-runnable-track]:bg-transparent [&::-webkit-slider-thumb]:h-[min(10dvh,5rem)] [&::-webkit-slider-thumb]:w-[3px] [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-brand-red [&::-moz-range-track]:h-full [&::-moz-range-track]:bg-transparent [&::-moz-range-thumb]:h-[min(10dvh,5rem)] [&::-moz-range-thumb]:w-[3px] [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-brand-red"
+        className="absolute top-1 left-1/2 h-[calc(100%-0.5rem)] w-full -translate-x-1/2 cursor-grab touch-none appearance-none rounded-sm bg-transparent
+          [--scrollbar-thumb-length:min(5dvh,2.5rem)] [direction:ltr] [writing-mode:vertical-lr]
+          focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-action
+          [&::-webkit-slider-runnable-track]:h-full [&::-webkit-slider-runnable-track]:bg-transparent
+          [&::-webkit-slider-thumb]:h-(--scrollbar-thumb-length) [&::-webkit-slider-thumb]:w-1.5 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:bg-brand-red
+          [&::-moz-range-track]:h-full [&::-moz-range-track]:bg-transparent
+          [&::-moz-range-thumb]:h-(--scrollbar-thumb-length) [&::-moz-range-thumb]:w-1.5 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-0 [&::-moz-range-thumb]:bg-brand-red"
       />
     </div>
   );

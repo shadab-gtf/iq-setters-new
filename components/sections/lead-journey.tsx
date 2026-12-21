@@ -1,7 +1,9 @@
 import { SiteImage } from "@/components/ui/site-image";
 import type { CSSProperties } from "react";
 
+import { JourneyStageList } from "@/components/sections/journey-stage-list";
 import { Card } from "@/components/ui/card";
+import { RevealWords } from "@/components/ui/reveal-words";
 import { SectionTitle } from "@/components/ui/section-title";
 import { Eyebrow, Heading, Paragraph } from "@/components/ui/typography";
 import type { JourneyContent } from "@/types/journey";
@@ -15,9 +17,14 @@ const artwork = {
 };
 
 const stageGlass = [
-  "bg-[linear-gradient(135deg,color-mix(in_srgb,var(--figma-black)_3%,transparent),transparent_55%,color-mix(in_srgb,var(--figma-white)_48%,transparent)),linear-gradient(135deg,color-mix(in_srgb,var(--figma-journey-gradient-start)_var(--stage-tint),transparent),color-mix(in_srgb,var(--figma-journey-gradient-end)_var(--stage-tint),transparent))]",
-  "shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--figma-white)_70%,transparent),0_1px_20px_0_color-mix(in_srgb,var(--figma-black)_10%,transparent)]",
+  "isolate shadow-[0_1px_20px_0_color-mix(in_srgb,var(--figma-black)_10%,transparent)]",
   "journey-desktop:backdrop-blur-[2px]",
+  "before:pointer-events-none before:absolute before:inset-0 before:-z-20 before:rounded-[inherit] before:opacity-25",
+  "before:bg-[linear-gradient(135deg,color-mix(in_srgb,var(--figma-journey-gradient-start)_40%,transparent),color-mix(in_srgb,var(--figma-journey-gradient-end)_40%,transparent))]",
+  "group-aria-[current=step]/journey-stage:before:opacity-100 motion-safe:before:transition-opacity motion-safe:before:duration-500 motion-safe:before:ease-disclosure",
+  "after:pointer-events-none after:absolute after:inset-0 after:-z-10 after:rounded-[inherit]",
+  "after:bg-[linear-gradient(135deg,color-mix(in_srgb,var(--figma-black)_3%,transparent),transparent_55%,color-mix(in_srgb,var(--figma-white)_48%,transparent))]",
+  "after:shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--figma-white)_70%,transparent)]",
 ].join(" ");
 
 type StagePosition = CSSProperties & {
@@ -111,17 +118,18 @@ export function LeadJourney({ content }: { content: JourneyContent }) {
           </div>
         </div>
 
-        <ol className="mx-auto grid list-none gap-6 px-[clamp(20px,6.32%,91px)] min-[43rem]:grid-cols-2 journey-desktop:relative journey-desktop:z-1 journey-desktop:h-[1851px] journey-desktop:grid-cols-5 journey-desktop:gap-(--journey-gap) journey-desktop:ps-(--journey-start) journey-desktop:pe-(--journey-end)">
+        <JourneyStageList className="mx-auto grid list-none gap-6 px-[clamp(20px,6.32%,91px)] min-[43rem]:grid-cols-2 journey-desktop:relative journey-desktop:z-1 journey-desktop:h-[1851px] journey-desktop:grid-cols-5 journey-desktop:gap-(--journey-gap) journey-desktop:ps-(--journey-start) journey-desktop:pe-(--journey-end)">
           {stages.map((stage, index) => (
             <li
               key={stage.title}
-              className="group min-w-0 journey-desktop:pt-(--entry)"
+              className="group/journey-stage min-w-0 journey-desktop:pt-(--entry)"
               style={stagePositions[index]}
+              aria-current={index === 0 ? "step" : undefined}
             >
               <div className="journey-desktop:sticky journey-desktop:top-0 journey-desktop:h-[812px] journey-desktop:pt-(--card-top)">
                 <Card
                   as="article"
-                  className={`${stageGlass} relative grid min-h-[129px] content-start gap-2.5 px-6 py-[22px] [--stage-tint:10%] group-nth-3:[--stage-tint:40%]
+                  className={`${stageGlass} relative grid min-h-[129px] content-start gap-2.5 px-6 py-[22px]
                     journey-desktop:gap-0 journey-desktop:px-[clamp(16px,1.67vw,24px)] journey-desktop:pb-[18px]`}
                   data-journey-stage
                   data-text-reveal-group
@@ -143,7 +151,7 @@ export function LeadJourney({ content }: { content: JourneyContent }) {
                     alt=""
                   />
                   <Eyebrow className="leading-none text-(color:--figma-journey-crimson)" data-text-reveal="eyebrow">
-                    Stage {index + 1}
+                    <RevealWords>{`Stage ${index + 1}`}</RevealWords>
                   </Eyebrow>
                   <Heading
                     as="h3"
@@ -151,7 +159,7 @@ export function LeadJourney({ content }: { content: JourneyContent }) {
                     data-text-reveal="heading"
                     className="text-base/[1.2] font-medium tracking-[0.3px] text-(color:--figma-black) journey-desktop:mt-3"
                   >
-                    {stage.title}
+                    <RevealWords>{stage.title}</RevealWords>
                   </Heading>
                   <Paragraph className="journey-desktop:mt-3 journey-desktop:text-xs/[1.35]">
                     {stage.description}
@@ -160,19 +168,19 @@ export function LeadJourney({ content }: { content: JourneyContent }) {
               </div>
             </li>
           ))}
-        </ol>
+        </JourneyStageList>
 
         <div className="mx-[clamp(20px,8.89%,128px)] mt-[52px] journey-desktop:absolute journey-desktop:start-[8.89%] journey-desktop:top-[1655px] journey-desktop:z-1 journey-desktop:m-0 journey-desktop:bg-(--figma-blush)" data-text-reveal-group>
           <Eyebrow className="text-[1.1875rem]/[1.2]! font-bold! text-brand-red" data-text-reveal="eyebrow">
-            {closingEyebrow}
+            <RevealWords>{closingEyebrow}</RevealWords>
           </Eyebrow>
           <Heading
             as="h3"
             size="inherit"
             className="mt-5 text-[clamp(27px,3.5vw,36px)] leading-tight font-medium tracking-[-1px] text-ink journey-desktop:mt-[22px]"
           >
-            <span className="block" data-text-reveal="heading">{closingTitle[0]}</span>{" "}
-            <span className="block" data-text-reveal="heading">{closingTitle[1]}</span>
+            <span className="block" data-text-reveal="heading"><RevealWords>{closingTitle[0]}</RevealWords></span>{" "}
+            <span className="block" data-text-reveal="heading"><RevealWords>{closingTitle[1]}</RevealWords></span>
           </Heading>
         </div>
       </div>

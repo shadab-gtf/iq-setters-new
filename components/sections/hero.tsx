@@ -1,3 +1,4 @@
+import type { CSSProperties } from "react";
 import { SiteImage } from "@/components/ui/site-image";
 
 import { ButtonLink } from "@/components/ui/button-link";
@@ -8,9 +9,19 @@ import logo from "@/public/design/hero-logo.webp";
 import gradient from "@/public/design/hero-gradient.webp";
 
 const metricSurface = "rounded-[var(--figma-radius-20)] border bg-page/30 shadow-[0_1px_6px_var(--figma-shadow-05)]";
-const heroButton = "backdrop-blur-none!";
+const heroButton = "backdrop-blur-none! focus-visible:animate-none";
 const entry = "motion-safe:animate-hero-entry";
-const headerEntry = `${entry} [--hero-entry-offset:-48px]`;
+const headerEntry = `${entry} [--hero-entry-offset:-24px] focus-within:animate-none`;
+
+function HeroRevealPhrase({ text, delay, className = "inline-block" }: { text: string; delay: number; className?: string }) {
+  const style: CSSProperties & { "--hero-phrase-delay": string } = { "--hero-phrase-delay": `${delay}ms` };
+
+  return (
+    <span className={`${className} [clip-path:inset(-0.12em)]`}>
+      <span className="inline-block motion-safe:animate-hero-phrase" style={style}>{text}</span>
+    </span>
+  );
+}
 
 export function Hero({ content }: { content: HeroContent }) {
   const { actions, description, eyebrow, metrics, navigation, title } = content;
@@ -62,13 +73,14 @@ export function Hero({ content }: { content: HeroContent }) {
         />
       </header>
       <div className="site-container flex flex-col items-center pt-[162px] pb-[72px] text-center md:pt-[215px] md:pb-[100px] desktop:pt-[249px] desktop:pb-[120px]">
-        <Eyebrow weight="regular" className={`${metricSurface} border-[color-mix(in_srgb,var(--figma-warm-border)_40%,transparent)] px-7 py-2 ${entry}`}>{eyebrow}</Eyebrow>
-        <Heading as="h1" className={`mt-[47px] max-md:mt-[34px] [--hero-entry-delay:40ms] ${entry}`} id="hero-title">
-          {title.start} <span className="text-brand-red max-md:inline-block">{title.accent}</span>{" "}
-          <span className="block">{title.end}</span>
+        <Eyebrow weight="regular" className={`${metricSurface} border-[color-mix(in_srgb,var(--figma-warm-border)_40%,transparent)] px-7 py-2 [--hero-entry-offset:16px] ${entry}`}>{eyebrow}</Eyebrow>
+        <Heading as="h1" className="mt-[47px] max-md:mt-[34px] max-md:[--hero-phrase-duration:680ms]" id="hero-title">
+          <HeroRevealPhrase text={title.start} delay={0} />{" "}
+          <HeroRevealPhrase text={title.accent} delay={78} className="inline-block text-brand-red" />{" "}
+          <HeroRevealPhrase text={title.end} delay={164} className="block" />
         </Heading>
-        <Paragraph className={`mt-12 max-w-[735px] max-md:mt-[26px] [--hero-entry-delay:80ms] ${entry}`}>{description}</Paragraph>
-        <dl className={`mt-7 flex flex-wrap justify-center gap-6 max-md:mt-6 max-md:gap-2 [--hero-entry-delay:120ms] ${entry}`}>
+        <Paragraph className={`mt-12 max-w-[735px] max-md:mt-[26px] [--hero-entry-delay:200ms] ${entry}`}>{description}</Paragraph>
+        <dl className={`mt-7 flex flex-wrap justify-center gap-6 max-md:mt-6 max-md:gap-2 [--hero-entry-delay:260ms] ${entry}`}>
           {metrics.map(({ label, value }) => (
             <div className={`${metricSurface} flex items-center justify-center gap-1.5 border-[color-mix(in_srgb,var(--figma-warm-border)_20%,transparent)] px-7 py-[11px] text-[10px] leading-[14px] font-light tracking-[.5px] uppercase max-md:px-3 max-md:py-2`} key={label}>
               <dt>{label}</dt>
@@ -76,9 +88,9 @@ export function Hero({ content }: { content: HeroContent }) {
             </div>
           ))}
         </dl>
-        <div className={`mt-12 flex flex-wrap justify-center gap-5 max-md:mt-7 max-md:gap-2.5 max-[450px]:w-full max-[450px]:max-w-[300px] max-[450px]:[&>a]:w-full [--hero-entry-delay:160ms] ${entry}`}>
-          <ButtonLink href={actions.demo.href} className={heroButton}>{actions.demo.label}</ButtonLink>
-          <ButtonLink href={actions.explore.href} variant="secondary" className={heroButton}>{actions.explore.label}</ButtonLink>
+        <div className="mt-12 flex flex-wrap justify-center gap-5 max-md:mt-7 max-md:gap-2.5 max-[450px]:w-full max-[450px]:max-w-[300px] max-[450px]:[&>a]:w-full">
+          <ButtonLink href={actions.demo.href} className={`${heroButton} ${entry} [--hero-entry-delay:332ms]`}>{actions.demo.label}</ButtonLink>
+          <ButtonLink href={actions.explore.href} variant="secondary" className={`${heroButton} ${entry} [--hero-entry-delay:376ms]`}>{actions.explore.label}</ButtonLink>
         </div>
       </div>
     </section>

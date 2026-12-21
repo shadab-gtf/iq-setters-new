@@ -1,126 +1,120 @@
-import { gsap } from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
+const wordStagger = 50;
+const revealEasing = "cubic-bezier(0.22, 0.1, 0.12, 1)";
+const headingMotion = { distance: 22, duration: 900 };
+const eyebrowMotion = { distance: 14, duration: 650 };
+const copyMotion = { distance: 12, duration: 550 };
 
-const lineStagger = 0.1;
-const lineMotion = { duration: 0.8, ease: "power1.inOut" };
+export function observeTextReveal(seen: WeakSet<Element>) {
+  if (typeof Element.prototype.animate !== "function") return;
 
-function splitLines(target: HTMLElement) {
-  const width = target.offsetWidth;
-  const height = target.offsetHeight;
-  const split = SplitText.create(target, { type: "lines", mask: "lines", tag: "span", aria: "none", reduceWhiteSpace: false });
-
-  if (!split.lines.length || width !== target.offsetWidth || height !== target.offsetHeight) {
-    split.revert();
-    return;
-  }
-
-  for (const mask of split.masks) mask.classList.add("[overflow-clip-margin:0.18em]");
-  return split;
-}
-
-export function animateSectionText(groups: HTMLElement[], seen: WeakSet<Element>) {
-  gsap.registerPlugin(ScrollTrigger, SplitText);
-
+  const [navigation] = performance.getEntriesByType("navigation");
+  const restoring = navigation && "type" in navigation && (navigation.type === "reload" || navigation.type === "back_forward");
+  const skipVisible = window.scrollY === 0 || window.location.hash || restoring;
+  let viewportHeight = window.innerHeight;
+  const groups = [...document.querySelectorAll<HTMLElement>("[data-text-reveal-group]")]
+    .filter((group) => !seen.has(group))
+    .map((group) => ({ group, bounds: group.getBoundingClientRect() }));
   const pendingOpacity = new Map<HTMLElement, string>();
   const active = new Set<() => void>();
-  const targets = new Map(groups.map((group) => [group, [...group.querySelectorAll<HTMLElement>("[data-text-reveal]")]]));
-  const offscreen = groups.filter((group) => group.getBoundingClientRect().top >= window.innerHeight);
-  const faq = document.getElementById("faq");
-  let refreshTimer: number | undefined;
+  const targets = new Map<HTMLElement, { element: HTMLElement; units: HTMLElement[] }[]>();
   let disposed = false;
 
-  function restoreOpacity(target: HTMLElement) {
-    const opacity = pendingOpacity.get(target);
-    if (opacity === undefined) return;
-    target.style.opacity = opacity;
-    pendingOpacity.delete(target);
-  }
-
-  function reveal(batch: Element[], triggers: ScrollTrigger[]) {
-    if (disposed) return;
-    let delay = 0;
-
-    batch.forEach((group, index) => {
-      if (!(group instanceof HTMLElement) || seen.has(group)) return;
-      const { top, bottom } = group.getBoundingClientRect();
-      if (top >= window.innerHeight || bottom <= 0) return;
-
+  for (const { group, bounds } of groups) {
+    if (skipVisible && bounds.top < viewportHeight && bounds.bottom > 0) {
       seen.add(group);
-      triggers[index]?.kill();
-
-      const text = targets.get(group) ?? [];
-      if (text.some((target) => target.matches(":target"))) {
-        text.forEach(restoreOpacity);
-        return;
-      }
-
-      const timeline = gsap.timeline({ paused: true, delay });
-      const splits: SplitText[] = [];
-      let position = 0;
-
-      for (const target of text) {
-        const split = splitLines(target);
-        if (split) {
-          splits.push(split);
-          timeline.fromTo(split.lines, { yPercent: 200, opacity: 0 }, {
-            ...lineMotion, yPercent: 0, opacity: 1, stagger: lineStagger,
-          }, position);
-          position += split.lines.length * lineStagger;
-        } else {
-          timeline.fromTo(target, { clipPath: "inset(100% 0 0 0)", y: 20 }, {
-            ...lineMotion, clipPath: "inset(0% 0 0 0)", y: 0,
-          }, position);
-          position += lineStagger;
-        }
-      }
-
-      function finish() {
-        if (!active.delete(finish)) return;
-        timeline.revert();
-        for (const split of splits) split.revert();
-      }
-
-      active.add(finish);
-      text.forEach(restoreOpacity);
-      timeline.eventCallback("onComplete", finish).play();
-      delay += 0.3;
-    });
-  }
-
-  const triggers = ScrollTrigger.batch(groups, {
-    start: "top 95%",
-    end: "bottom top",
-    onEnter: reveal,
-    onEnterBack: reveal,
-  });
-
-  for (const group of offscreen) {
-    for (const target of targets.get(group) ?? []) {
-      pendingOpacity.set(target, target.style.opacity);
-      target.style.opacity = "0";
+      continue;
     }
+
+    const text = Array.from(group.querySelectorAll<HTMLElement>("[data-text-reveal]"), (element) => {
+      const words = [...element.querySelectorAll<HTMLElement>("[data-text-reveal-word]")];
+      if (bounds.top >= viewportHeight) {
+        pendingOpacity.set(element, element.style.opacity);
+        element.style.opacity = "0";
+      }
+      return { element, units: words.length ? words : [element] };
+    });
+    if (text.length) targets.set(group, text);
   }
 
-  function restoreActiveText() {
-    for (const finish of active) finish();
+  if (!targets.size) return;
+
+  function restoreOpacity(element: HTMLElement) {
+    const opacity = pendingOpacity.get(element);
+    if (opacity === undefined) return;
+    element.style.opacity = opacity;
+    pendingOpacity.delete(element);
   }
 
-  function refreshAfterDisclosure() {
-    window.clearTimeout(refreshTimer);
-    refreshTimer = window.setTimeout(() => ScrollTrigger.refresh(true), 320);
+  function reveal(group: HTMLElement) {
+    const text = targets.get(group) ?? [];
+    if (text.some(({ element }) => element.matches(":target"))) {
+      text.forEach(({ element }) => restoreOpacity(element));
+      return;
+    }
+
+    const animations: Animation[] = [];
+    let position = 0;
+
+    for (const { element, units } of text) {
+      const kind = element.dataset.textReveal;
+      const motion = kind === "heading" ? headingMotion : kind === "eyebrow" ? eyebrowMotion : copyMotion;
+      const keyframes = [
+        { opacity: 0, transform: `translate3d(0, ${motion.distance}px, 0)` },
+        { opacity: 1, transform: "translate3d(0, 0, 0)" },
+      ];
+
+      units.forEach((unit, index) => {
+        animations.push(unit.animate(keyframes, {
+          duration: motion.duration,
+          delay: position + index * wordStagger,
+          easing: revealEasing,
+          fill: "both",
+        }));
+      });
+      position += Math.min(units.length * wordStagger, 180);
+      restoreOpacity(element);
+    }
+
+    function finish() {
+      if (!active.delete(finish)) return;
+      for (const animation of animations) animation.cancel();
+    }
+
+    active.add(finish);
+    void Promise.allSettled(animations.map((animation) => animation.finished)).then(finish);
   }
 
-  window.addEventListener("resize", restoreActiveText);
-  faq?.addEventListener("toggle", refreshAfterDisclosure, true);
+  function observeGroups() {
+    const bottomInset = Math.round(viewportHeight * 0.05);
+    const observer = new IntersectionObserver((entries, currentObserver) => {
+      if (disposed) return;
+      for (const { isIntersecting, target } of entries) {
+        if (!isIntersecting || !(target instanceof HTMLElement) || seen.has(target)) continue;
+        seen.add(target);
+        currentObserver.unobserve(target);
+        reveal(target);
+      }
+    }, { rootMargin: `0px 0px -${bottomInset}px 0px` });
 
+    for (const group of targets.keys()) if (!seen.has(group)) observer.observe(group);
+    return observer;
+  }
+
+  let observer = observeGroups();
+
+  function handleResize() {
+    if (viewportHeight === window.innerHeight) return;
+    viewportHeight = window.innerHeight;
+    observer.disconnect();
+    observer = observeGroups();
+  }
+
+  window.addEventListener("resize", handleResize);
   return () => {
     disposed = true;
-    window.clearTimeout(refreshTimer);
-    window.removeEventListener("resize", restoreActiveText);
-    faq?.removeEventListener("toggle", refreshAfterDisclosure, true);
-    for (const trigger of triggers) trigger.kill();
-    restoreActiveText();
+    window.removeEventListener("resize", handleResize);
+    observer.disconnect();
+    for (const finish of active) finish();
     pendingOpacity.forEach((_, target) => restoreOpacity(target));
   };
 }

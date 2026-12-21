@@ -1,32 +1,59 @@
 "use client";
 
 import { useEffect } from "react";
+import { observeTextReveal } from "@/lib/utils/animate-section-text";
 import { observeAutomationReveal } from "@/lib/utils/reveal-automation";
-import { observeTextReveal } from "@/lib/utils/reveal-text";
 import { observeScrollActivity, type ScrollActivity } from "@/lib/utils/scroll-activity";
 
-function observeIntegrationFlow(activity: ScrollActivity) {
-  const diagram = document.querySelector("[data-integration-diagram]");
+function observeIntegrationFlow() {
+  const diagram = document.querySelector<HTMLElement>("[data-integration-diagram]");
   if (!diagram) return;
 
-  let visible = false;
-  const unsubscribe = activity.subscribe((scrolling) => {
-    if (visible) diagram.toggleAttribute("data-flow-scrolling", scrolling);
-  });
+  const beamRoutes = new Map(
+    [...diagram.querySelectorAll<SVGRectElement>("[data-beam-routes]")].map((beam) => {
+      const masks = (beam.dataset.beamRoutes?.split(" ") ?? [])
+        .map((id) => diagram.querySelector<SVGMaskElement>(`#${id}`))
+        .filter((mask) => mask !== null);
+      const currentMask = beam.parentElement?.getAttribute("mask");
+      const index = Math.max(0, masks.findIndex((mask) => currentMask === `url(#${mask.id})`));
+      const sequence = { masks, index };
+
+      return [beam, sequence] as const;
+    }),
+  );
+
+  function onBeamIteration(event: AnimationEvent) {
+    const beam = event.target;
+    if (event.animationName !== "integration-beam" || !(beam instanceof SVGRectElement)) return;
+
+    const sequence = beamRoutes.get(beam);
+    if (!sequence?.masks.length) return;
+
+    sequence.index = (sequence.index + 1) % sequence.masks.length;
+    const mask = sequence.masks[sequence.index];
+    const { beamStart, beamTravel, beamFill } = mask.dataset;
+    if (!beamStart || !beamTravel || !beamFill) return;
+
+    // The strip is outside the rail at the loop boundary, so it can switch paths invisibly.
+    beam.parentElement?.setAttribute("mask", `url(#${mask.id})`);
+    beam.setAttribute("x", beamStart);
+    beam.setAttribute("y", mask.getAttribute("y") ?? "0");
+    beam.setAttribute("height", mask.getAttribute("height") ?? "0");
+    beam.setAttribute("fill", beamFill);
+    beam.style.setProperty("--integration-beam-travel", beamTravel);
+  }
 
   const observer = new IntersectionObserver(([entry]) => {
-    visible = entry.isIntersecting;
-    diagram.toggleAttribute("data-flow-scrolling", visible && activity.isScrolling);
-    diagram.toggleAttribute("data-flow-visible", visible);
+    diagram.toggleAttribute("data-flow-visible", entry.isIntersecting);
   });
 
   diagram.setAttribute("data-flow-ready", "");
   observer.observe(diagram);
+  diagram.addEventListener("animationiteration", onBeamIteration);
 
   return () => {
     observer.disconnect();
-    unsubscribe();
-    diagram.removeAttribute("data-flow-scrolling");
+    diagram.removeEventListener("animationiteration", onBeamIteration);
     diagram.removeAttribute("data-flow-visible");
     diagram.removeAttribute("data-flow-ready");
   };
@@ -81,7 +108,7 @@ function observeEmblemPlayback(scrolling: boolean) {
   const visible = new Set<HTMLVideoElement>();
   const hero = videos.find((video) => video.hasAttribute("data-hero-emblem"));
   const heroEntry = hero?.closest("section")?.getAnimations({ subtree: true }).filter(
-    (animation) => "animationName" in animation && animation.animationName === "hero-entry",
+    (animation) => "animationName" in animation && (animation.animationName === "hero-entry" || animation.animationName === "hero-phrase"),
   ) ?? [];
   let heroReady = heroEntry.length === 0;
   let disposed = false;
@@ -205,9 +232,9 @@ export function ScrollEnhancements() {
 
       const activity = observeScrollActivity();
       const stopReveal = observeAutomationReveal();
-      const stopFlow = observeIntegrationFlow(activity);
+      const stopFlow = observeIntegrationFlow();
       const stopDial = observeSupportDial();
-      const stopTextReveal = observeTextReveal(revealedText, activity);
+      const stopTextReveal = observeTextReveal(revealedText);
       let stopDesktop: (() => void) | undefined;
 
       function configureDesktop() {
