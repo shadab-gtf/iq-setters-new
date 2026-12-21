@@ -1,0 +1,77 @@
+import { SiteImage } from "@/components/ui/site-image";
+import type { TechnologyStat, technologyContent } from "@/lib/api/lower-content";
+import { ButtonLink } from "@/components/ui/button-link";
+import { Card } from "@/components/ui/card";
+import { SectionTitle } from "@/components/ui/section-title";
+
+interface TrustedTechnologyProps {
+  content: typeof technologyContent;
+}
+
+function StatCard({ artwork, description, label, value }: TechnologyStat) {
+  return (
+    <Card
+      as="li"
+      className={`relative grid min-w-0 overflow-clip border [--card-radius:var(--figma-radius-20)] shadow-[0_1px_20px_var(--figma-shadow-05)] ${
+        artwork
+          ? "min-h-[calc(var(--stat-art-height)+4rem)] content-end border-(--figma-stat-art-border) bg-(--figma-blush) p-6 lg:pb-[27px]"
+          : "min-h-40 content-start border-(--figma-stat-border) bg-(--figma-stat-surface) p-[clamp(20px,2.15vw,31px)] lg:min-h-[215px] lg:self-end lg:pt-[30px] lg:last:mb-24 lg:last:self-start"
+      }`}
+    >
+      {artwork && (
+        <div
+          aria-hidden="true"
+          className="absolute inset-x-0 top-0 h-(--stat-art-height) overflow-clip after:absolute after:inset-0 after:[background:linear-gradient(transparent_76%,var(--figma-blush)),linear-gradient(transparent_65%,var(--figma-blush))]"
+        >
+          <SiteImage
+            {...artwork}
+            alt=""
+            sizes="(max-width: 559px) calc(100vw - 40px), (max-width: 1023px) 45vw, 300px"
+            className="block h-auto w-full origin-top lg:[li:nth-child(3)_&]:scale-y-[0.893]"
+          />
+        </div>
+      )}
+      <dl className="relative grid justify-items-start gap-1.5 text-(color:--figma-ink)">
+        <dt className={artwork ? "text-sm/5.5 [font-weight:var(--figma-weight-light)]" : "text-base/5.5 [font-weight:var(--figma-weight-regular)]"}>
+          {label}
+        </dt>
+        <dd className="-order-1 text-[32px]/[1.15] [font-weight:var(--figma-weight-medium)]">{value}</dd>
+        {description && (
+          <dd className="mt-[clamp(14px,2.3vw,33px)] max-w-[210px] text-xs/4.5 text-(color:--figma-muted) [font-weight:var(--figma-weight-regular)] lg:mt-[27px]">
+            {description}
+          </dd>
+        )}
+      </dl>
+    </Card>
+  );
+}
+
+export function TrustedTechnology({ content }: TrustedTechnologyProps) {
+  return (
+    <section
+      id="technology"
+      aria-labelledby="technology-heading"
+      className="bg-(--figma-blush) pt-[clamp(60px,6.95vw,100px)] pb-[clamp(60px,5.35vw,77px)] [--stat-art-height:224px] lg:[--stat-art-height:272px]"
+    >
+      <div className="site-container" data-technology-body>
+        <SectionTitle
+          id="technology-heading"
+          accent={content.accent}
+          title={content.title}
+          description={content.description}
+          className="max-w-[758px]! [&_h2]:text-(color:--figma-ink)! max-[560px]:[&_h2]:text-[clamp(25px,7vw,30px)]! lg:[--section-copy-gap:40px]"
+        />
+        <div className="relative mx-auto mt-[clamp(44px,5.3vw,76px)] max-w-[1275px]">
+          <ul className="grid gap-[clamp(14px,1.74vw,25px)] min-[560px]:grid-cols-2 lg:min-h-[380px] lg:grid-cols-4">
+            {content.stats.map((stat) => <StatCard key={stat.label} {...stat} />)}
+          </ul>
+          <div className="relative z-1 mt-6 flex justify-end lg:absolute lg:right-0 lg:bottom-0 lg:mt-0">
+            <ButtonLink href={content.action.href}>
+              {content.action.label}
+            </ButtonLink>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

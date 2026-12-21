@@ -1,0 +1,63 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+@theme {
+  --breakpoint-desktop: 65.625rem;
+  --breakpoint-wide: 90rem;
+  --ease-disclosure: cubic-bezier(0.23, 1, 0.32, 1);
+  --animate-integration-flow: integration-flow 950ms linear infinite paused;
+
+  @keyframes integration-flow {
+    to {
+      stroke-dashoffset: calc(0px - var(--integration-dash-length));
+    }
+  }
+}
+
+@theme inline {
+  --animate-hero-entry: hero-entry 800ms cubic-bezier(0.22, 0.61, 0.36, 1) var(--hero-entry-delay, 0ms) backwards;
+  --font-sans: var(--font-geist, Arial), Arial, sans-serif;
+  --font-weight-light: var(--figma-weight-light);
+  --font-weight-normal: var(--figma-weight-regular);
+  --font-weight-medium: var(--figma-weight-medium);
+  --color-brand-red: var(--figma-red);
+  --color-brand-action: var(--figma-button);
+  --color-ink: var(--figma-ink);
+  --color-page: var(--figma-page);
+  --color-black: var(--figma-black);
+  --color-white: var(--figma-white);
+
+  @keyframes hero-entry {
+    from {
+      opacity: 0.5;
+      transform: translateY(var(--hero-entry-offset, 54px));
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@utility site-container {
+  @apply mx-auto w-[min(calc(100%_-_var(--figma-gutter)_*_2),1280px)];
+}
+
+@utility disclosure-motion {
+  @supports (transition-behavior: allow-discrete) {
+    &::details-content {
+      @apply grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity,content-visibility] duration-[280ms] ease-disclosure transition-discrete;
+    }
+
+    &[open]::details-content {
+      @apply grid-rows-[1fr] opacity-100;
+    }
+  }
+}
+
+@custom-variant journey-desktop {
+  @media (min-width: 75rem) and (min-height: 50rem) {
+    @slot;
+  }
+}
