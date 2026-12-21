@@ -20,19 +20,22 @@ export function observeAutomationReveal() {
   }
 
   const observer = new IntersectionObserver((entries) => {
-    let phoneBounds: DOMRect | undefined;
-
-    for (const { isIntersecting, target, boundingClientRect: bounds, rootBounds } of entries) {
+    const approaching = entries.filter(({ isIntersecting, target, boundingClientRect: bounds, rootBounds }) => {
       const initialObservation = unseen.delete(target);
-      if (!isIntersecting) continue;
+      if (!isIntersecting) return false;
       observer.unobserve(target);
 
       // Avoid rewinding a reveal after scroll restoration or a jump into view.
       const viewportTop = (rootBounds?.top ?? -lookahead) + lookahead;
       const viewportBottom = (rootBounds?.bottom ?? window.innerHeight + lookahead) - lookahead;
       const visibleHeight = Math.min(bounds.bottom, viewportBottom) - Math.max(bounds.top, viewportTop);
-      if (visibleHeight > (initialObservation ? 0 : entryBand)) continue;
+      return visibleHeight <= (initialObservation ? 0 : entryBand);
+    });
+    const phoneBounds = approaching.some(({ target }) => target !== phone)
+      ? entries.find(({ target }) => target === phone)?.boundingClientRect ?? phone.getBoundingClientRect()
+      : undefined;
 
+    for (const { target, boundingClientRect: bounds } of approaching) {
       if (target === phone) {
         phoneStartedAt = performance.now();
         play(artwork, [
@@ -42,9 +45,7 @@ export function observeAutomationReveal() {
         continue;
       }
 
-      if (!(target instanceof HTMLElement)) continue;
-
-      phoneBounds ??= phone.getBoundingClientRect();
+      if (!phoneBounds || !(target instanceof HTMLElement)) continue;
       const fromX = phoneBounds.left + phoneBounds.width / 2 - (bounds.left + bounds.width / 2);
       const fromY = phoneBounds.top + phoneBounds.height / 2 - (bounds.top + bounds.height / 2);
       const direction = Math.sign(fromX);

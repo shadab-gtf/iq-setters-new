@@ -3,7 +3,20 @@ import Lenis from "lenis";
 const pageScrollKeys = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
 
 export function enhanceScroll() {
-  const lenis = new Lenis({ autoRaf: true });
+  const lenis = new Lenis({
+    autoRaf: true,
+    virtualScroll({ deltaX, deltaY, event }) {
+      if (event.type !== "wheel" || event.ctrlKey || event.defaultPrevented || lenis.isScrolling !== "smooth") return true;
+      if (Math.abs(deltaY) < 1 || Math.abs(deltaY) <= Math.abs(deltaX)) return true;
+
+      const pending = lenis.targetScroll - lenis.animatedScroll;
+      if (Math.abs(pending) < 1 || Math.sign(pending) === Math.sign(deltaY)) return true;
+      const nested = event.composedPath().some((node) => node instanceof HTMLElement &&
+        node.matches("[data-lenis-prevent], [data-lenis-prevent-vertical], [data-lenis-prevent-wheel]"));
+      if (!nested) lenis.reset();
+      return true;
+    },
+  });
 
   function releaseAnchorScroll(event: MouseEvent) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;

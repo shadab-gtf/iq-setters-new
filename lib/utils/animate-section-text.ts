@@ -1,8 +1,8 @@
 const wordStagger = 50;
 const revealEasing = "cubic-bezier(0.22, 0.1, 0.12, 1)";
-const headingMotion = { distance: 22, duration: 900 };
-const eyebrowMotion = { distance: 14, duration: 650 };
-const copyMotion = { distance: 12, duration: 550 };
+const headingMotion = { distance: 22, blur: 8, duration: 900 };
+const eyebrowMotion = { distance: 14, blur: 5, duration: 650 };
+const copyMotion = { distance: 12, blur: 3, duration: 550 };
 
 export function observeTextReveal(seen: WeakSet<Element>) {
   if (typeof Element.prototype.animate !== "function") return;
@@ -45,12 +45,10 @@ export function observeTextReveal(seen: WeakSet<Element>) {
     pendingOpacity.delete(element);
   }
 
-  function reveal(group: HTMLElement) {
+  function reveal(group: HTMLElement, visible: HTMLElement[]) {
     const text = targets.get(group) ?? [];
-    if (text.some(({ element }) => element.matches(":target"))) {
-      text.forEach(({ element }) => restoreOpacity(element));
-      return;
-    }
+    for (const { element } of text) visible.push(element);
+    if (text.some(({ element }) => element.matches(":target"))) return;
 
     const animations: Animation[] = [];
     let position = 0;
@@ -59,8 +57,8 @@ export function observeTextReveal(seen: WeakSet<Element>) {
       const kind = element.dataset.textReveal;
       const motion = kind === "heading" ? headingMotion : kind === "eyebrow" ? eyebrowMotion : copyMotion;
       const keyframes = [
-        { opacity: 0, transform: `translate3d(0, ${motion.distance}px, 0)` },
-        { opacity: 1, transform: "translate3d(0, 0, 0)" },
+        { opacity: 0, filter: `blur(${motion.blur}px)`, transform: `translate3d(0, ${motion.distance}px, 0)` },
+        { opacity: 1, filter: "blur(0px)", transform: "translate3d(0, 0, 0)" },
       ];
 
       units.forEach((unit, index) => {
@@ -72,7 +70,6 @@ export function observeTextReveal(seen: WeakSet<Element>) {
         }));
       });
       position += Math.min(units.length * wordStagger, 180);
-      restoreOpacity(element);
     }
 
     function finish() {
@@ -88,12 +85,14 @@ export function observeTextReveal(seen: WeakSet<Element>) {
     const bottomInset = Math.round(viewportHeight * 0.05);
     const observer = new IntersectionObserver((entries, currentObserver) => {
       if (disposed) return;
+      const visible: HTMLElement[] = [];
       for (const { isIntersecting, target } of entries) {
         if (!isIntersecting || !(target instanceof HTMLElement) || seen.has(target)) continue;
         seen.add(target);
         currentObserver.unobserve(target);
-        reveal(target);
+        reveal(target, visible);
       }
+      visible.forEach(restoreOpacity);
     }, { rootMargin: `0px 0px -${bottomInset}px 0px` });
 
     for (const group of targets.keys()) if (!seen.has(group)) observer.observe(group);
