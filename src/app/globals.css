@@ -9,7 +9,6 @@
 
 @theme inline {
   --animate-integration-beam: integration-beam 4.8s linear var(--integration-beam-phase, 0s) infinite paused;
-  --animate-integration-hub-border: integration-hub-border 6.4s linear infinite paused;
   --animate-hero-entry: hero-entry var(--hero-entry-duration, 640ms) var(--hero-entry-easing, var(--ease-disclosure)) var(--hero-entry-delay, 0ms) backwards;
   --animate-hero-phrase: hero-phrase var(--hero-phrase-duration, 820ms) var(--ease-disclosure) var(--hero-phrase-delay, 0ms) backwards;
   --font-sans: var(--font-geist, Arial), Arial, sans-serif;
@@ -44,12 +43,6 @@
     to {
       transform: translateX(var(--integration-beam-travel));
       opacity: 0;
-    }
-  }
-
-  @keyframes integration-hub-border {
-    to {
-      transform: rotate(360deg);
     }
   }
 
@@ -97,13 +90,6 @@
   &:not(:has(> [data-website-hero])) {
     @apply pt-24 desktop:pt-[120px];
   }
-}
-
-@utility integration-hub-rim {
-  mask-image: linear-gradient(white 0 0), linear-gradient(white 0 0);
-  mask-origin: content-box, border-box;
-  mask-clip: content-box, border-box;
-  mask-composite: exclude;
 }
 
 @utility integration-hub-surface {

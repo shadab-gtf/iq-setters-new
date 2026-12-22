@@ -86,7 +86,7 @@ export default function IntegrationsSection({ content }: { content: Integrations
         >
           <IntegrationConnections />
           <div className="integration-hub-surface absolute top-1/2 left-1/2 z-1 grid aspect-square w-[clamp(48px,5.76vw,83px)] -translate-1/2 place-items-center
-            rounded-[clamp(var(--figma-radius-12),1.39vw,var(--figma-radius-20))] inset-ring-1 inset-ring-brand-red/35"
+            rounded-[clamp(var(--figma-radius-12),1.39vw,var(--figma-radius-20))]"
             data-integration-hub
           >
             <SiteImage
@@ -96,15 +96,6 @@ export default function IntegrationsSection({ content }: { content: Integrations
               height={36}
               alt=""
             />
-            <span
-              aria-hidden="true"
-              className="integration-hub-rim pointer-events-none absolute inset-0 z-0 overflow-clip rounded-[inherit] p-px motion-reduce:hidden"
-            >
-              <span
-                className="absolute top-1/2 left-1/2 aspect-square w-[150%] -translate-1/2 bg-[conic-gradient(transparent_0deg_266deg,color-mix(in_srgb,var(--figma-red)_15%,transparent)_282deg,var(--figma-red)_338deg,transparent_360deg)] motion-safe:animate-integration-hub-border group-data-[flow-visible]/integrations:[animation-play-state:running] group-has-checked/integrations:[animation-play-state:paused]!"
-                data-integration-hub-border
-              />
-            </span>
           </div>
           {platformNodes.map(({ name, x, y }) => {
             const position: PlatformPosition = {
