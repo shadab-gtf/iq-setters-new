@@ -1,0 +1,61 @@
+@supports (view-timeline-name: --automation-showcase) and (animation-timeline: --automation-showcase) and (animation-range: entry-crossing -55% entry-crossing 30%) {
+  @media (prefers-reduced-motion: no-preference) {
+    .showcase {
+      view-timeline-name: --automation-showcase;
+      --phone-travel: clamp(130px, 35vw, 538px);
+    }
+
+    .phone {
+      animation: enter-showcase auto cubic-bezier(0.38, 0.05, 0.58, 1) both;
+      animation-timeline: --automation-showcase;
+      animation-range: entry-crossing -55% entry-crossing 30%;
+      --travel-y: var(--phone-travel);
+    }
+
+    .card {
+      --card-inset: clamp(55px, 20vw, 308px);
+      --travel-x: var(--card-inset);
+      --travel-y: clamp(270px, 50vw, 769px);
+      animation: enter-showcase auto cubic-bezier(0.38, 0.05, 0.58, 1) both;
+      animation-timeline: --automation-showcase;
+      animation-range: entry-crossing -38% entry-crossing 69%;
+    }
+
+    @media (width >= 48rem) {
+      .card:nth-child(n + 3) {
+        --travel-x: calc(-1 * var(--card-inset));
+      }
+
+      .card:nth-child(even) {
+        --travel-y: clamp(180px, 32.5vw, 500px);
+        animation-range: entry-crossing -28% entry-crossing 98%;
+      }
+    }
+
+    @media (width < 48rem) {
+      .card {
+        --card-inset: clamp(28px, 12vw, 72px);
+        --travel-y: clamp(90px, 31vw, 215px);
+        animation-range: entry-crossing 22% entry-crossing 84%;
+      }
+
+      .card:nth-child(even) {
+        --travel-x: calc(-1 * var(--card-inset));
+      }
+
+      .card:nth-child(n + 3) {
+        animation-range: entry-crossing 32% entry-crossing 98%;
+      }
+    }
+  }
+}
+
+@keyframes enter-showcase {
+  from {
+    transform: translate3d(var(--travel-x, 0px), var(--travel-y), 0);
+  }
+
+  to {
+    transform: none;
+  }
+}

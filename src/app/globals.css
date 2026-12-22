@@ -1,0 +1,130 @@
+@import "tailwindcss";
+@import "lenis/dist/lenis.css";
+
+@theme {
+  --breakpoint-desktop: 65.625rem;
+  --breakpoint-wide: 90rem;
+  --ease-disclosure: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+@theme inline {
+  --animate-integration-beam: integration-beam 4.8s linear var(--integration-beam-phase, 0s) infinite paused;
+  --animate-integration-hub-border: integration-hub-border 6.4s linear infinite paused;
+  --animate-hero-entry: hero-entry var(--hero-entry-duration, 640ms) var(--hero-entry-easing, var(--ease-disclosure)) var(--hero-entry-delay, 0ms) backwards;
+  --animate-hero-phrase: hero-phrase var(--hero-phrase-duration, 820ms) var(--ease-disclosure) var(--hero-phrase-delay, 0ms) backwards;
+  --font-sans: var(--font-geist, Arial), Arial, sans-serif;
+  --font-weight-light: var(--figma-weight-light);
+  --font-weight-normal: var(--figma-weight-regular);
+  --font-weight-medium: var(--figma-weight-medium);
+  --color-brand-red: var(--figma-red);
+  --color-brand-action: var(--figma-button);
+  --color-ink: var(--figma-ink);
+  --color-muted: var(--figma-muted);
+  --color-nav: var(--figma-nav);
+  --color-page: var(--figma-page);
+  --color-blush: var(--figma-blush);
+  --color-navy: var(--figma-navy);
+  --color-footer-text: var(--figma-footer-text);
+  --color-automation-label: var(--figma-automation-label);
+  --color-journey-crimson: var(--figma-journey-crimson);
+  --color-black: var(--figma-black);
+  --color-white: var(--figma-white);
+  --radius-pill: var(--figma-radius-pill);
+
+  @keyframes integration-beam {
+    from {
+      transform: translateX(0);
+      opacity: 1;
+    }
+
+    90% {
+      opacity: 1;
+    }
+
+    to {
+      transform: translateX(var(--integration-beam-travel));
+      opacity: 0;
+    }
+  }
+
+  @keyframes integration-hub-border {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  @keyframes hero-entry {
+    from {
+      opacity: var(--hero-entry-opacity, 0.35);
+      transform: translateY(var(--hero-entry-offset, 22px));
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
+  @keyframes hero-phrase {
+    from {
+      opacity: 0.7;
+      transform: translateY(112%);
+    }
+
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+@layer components {
+  [data-website-hero],
+  [data-website-header]:has(+ main > [data-website-hero]) {
+    --hero-entry-duration: 800ms;
+    --hero-entry-easing: cubic-bezier(0.25, 1, 0.5, 1);
+    --hero-entry-opacity: 0;
+    --hero-entry-offset: clamp(60px, 12vw, 100px);
+    --hero-header-entry-offset: calc(-1 * var(--hero-entry-offset));
+  }
+}
+
+@utility site-container {
+  @apply mx-auto w-[min(calc(100%_-_var(--figma-gutter)_*_2),1280px)];
+}
+
+@utility website-main {
+  &:not(:has(> [data-website-hero])) {
+    @apply pt-24 desktop:pt-[120px];
+  }
+}
+
+@utility integration-hub-rim {
+  mask-image: linear-gradient(white 0 0), linear-gradient(white 0 0);
+  mask-origin: content-box, border-box;
+  mask-clip: content-box, border-box;
+  mask-composite: exclude;
+}
+
+@utility integration-hub-surface {
+  --hub-shadow: color-mix(in srgb, var(--figma-journey-crimson) 30%, transparent);
+  @apply bg-(--figma-integration-hub) shadow-[4px_4px_50px_var(--hub-shadow),inset_-2px_-2px_20px_var(--hub-shadow),inset_1px_1px_20px_var(--hub-shadow)];
+}
+
+@utility disclosure-motion {
+  @supports (transition-behavior: allow-discrete) {
+    &::details-content {
+      @apply grid grid-rows-[0fr] opacity-0 transition-[grid-template-rows,opacity,content-visibility] duration-[280ms] ease-disclosure transition-discrete;
+    }
+
+    &[open]::details-content {
+      @apply grid-rows-[1fr] opacity-100;
+    }
+  }
+}
+
+@custom-variant journey-desktop {
+  @media (min-width: 75rem) and (min-height: 50rem) {
+    @slot;
+  }
+}
