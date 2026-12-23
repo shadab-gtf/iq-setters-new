@@ -16,8 +16,8 @@ export default function AutomationSection({ content }: { content: AutomationCont
   return (
     <section id="iqlms" className="overflow-clip" aria-labelledby="automation-title">
       <div className="relative isolate mx-auto max-w-[1440px] pt-[72px] pb-16 md:grid md:min-h-[calc(330px+50vw)] md:grid-rows-[minmax(234px,max-content)_1fr] md:pt-24 md:pb-0 desktop:min-h-[calc(420px+50vw)] desktop:grid-rows-[minmax(290px,max-content)_1fr] desktop:pt-[130px] wide:min-h-[1134px]">
-        <SiteImage src="/design/1ad23264d26fde6b.svg" className="pointer-events-none absolute top-0 left-1/2 -z-10 h-auto w-[1440px] max-w-none -translate-x-1/2" width={1440} height={828} alt="" unoptimized />
-        <SiteImage src="/design/5c521bb962aa320f.svg" className="pointer-events-none absolute top-[670px] left-[calc(50%-19px)] -z-10 h-auto w-[1562px] max-w-none -translate-1/2 max-md:top-[58%] max-md:w-[1150px]" width={1562} height={1429} alt="" unoptimized />
+        <SiteImage src="/design/1ad23264d26fde6b.svg" className="pointer-events-none absolute top-0 left-1/2 -z-10 h-auto w-[1440px] max-w-none -translate-x-1/2 [--scroll-parallax-distance:18px]" width={1440} height={828} alt="" unoptimized data-scroll-parallax />
+        <SiteImage src="/design/5c521bb962aa320f.svg" className="pointer-events-none absolute top-[670px] left-[calc(50%-19px)] -z-10 h-auto w-[1562px] max-w-none -translate-1/2 max-md:top-[58%] max-md:w-[1150px] [--scroll-parallax-distance:26px]" width={1562} height={1429} alt="" unoptimized data-scroll-parallax />
         <OverviewHeader
           id="automation-title"
           accent={content.accent}

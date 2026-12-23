@@ -16,7 +16,8 @@ export function rotateSupportDial(technology: HTMLElement, support: HTMLElement)
         start: "center top",
         endTrigger: support,
         end: "clamp(bottom top)",
-        scrub: 0.4,
+        // Lenis already smooths page scroll; follow its position directly to avoid stacked lag.
+        scrub: true,
       },
     });
   }, support);

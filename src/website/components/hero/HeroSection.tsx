@@ -29,12 +29,13 @@ export default function HeroSection({ content }: { content: HeroSectionData }) {
         <video className="absolute inset-0 size-full object-contain opacity-0 data-[playing]:opacity-100 motion-safe:transition-opacity motion-safe:duration-200" aria-hidden="true" muted playsInline preload="none" data-hero-emblem />
       </div>
       <SiteImage
-        className="pointer-events-none absolute top-[-400px] left-1/2 -z-10 h-[1548px] w-[2080px] max-w-none -translate-x-1/2 max-md:top-[-270px] max-md:h-auto max-md:w-[1320px]"
+        className="pointer-events-none absolute top-[-400px] left-1/2 -z-10 h-[1548px] w-[2080px] max-w-none -translate-x-1/2 max-md:top-[-270px] max-md:h-auto max-md:w-[1320px] [--scroll-parallax-distance:24px]"
         src="/design/5b63a7de30ae4064.svg"
         width={2080}
         height={1548}
         alt=""
         unoptimized
+        data-scroll-parallax
       />
       <div data-hero-copy className="site-container flex flex-col items-center pt-[162px] pb-[72px] text-center motion-safe:transition-opacity motion-safe:duration-180 md:pt-[215px] md:pb-[100px] desktop:pt-[249px] desktop:pb-[120px]">
         <SubHeading weight="regular" className={`${metricSurface} border-[color-mix(in_srgb,var(--figma-warm-border)_40%,transparent)] px-7 py-2 ${entry}`}>{eyebrow}</SubHeading>

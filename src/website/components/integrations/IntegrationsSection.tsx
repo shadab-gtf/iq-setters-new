@@ -80,9 +80,10 @@ export default function IntegrationsSection({ content }: { content: Integrations
           <Play size={18} color="currentColor" aria-hidden="true" data-play-icon className="hidden" />
         </label>
         <div
-          className="absolute inset-0 transform-gpu"
+          className="absolute inset-0 transform-gpu [--scroll-parallax-distance:14px]"
           role="img"
           aria-label={`IQ Setters integrations include ${content.platforms.join(", ")}.`}
+          data-scroll-parallax
         >
           <IntegrationConnections />
           <div className="integration-hub-surface absolute top-1/2 left-1/2 z-1 grid aspect-square w-[clamp(48px,5.76vw,83px)] -translate-1/2 place-items-center

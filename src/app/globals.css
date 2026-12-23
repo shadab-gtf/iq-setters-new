@@ -82,6 +82,29 @@
   }
 }
 
+@supports (animation-timeline: view(block)) {
+  @media (prefers-reduced-motion: no-preference) {
+    [data-scroll-parallax] {
+      animation-name: section-scroll-parallax;
+      animation-duration: auto;
+      animation-timing-function: linear;
+      animation-fill-mode: both;
+      animation-timeline: view(block);
+      animation-range: entry 0% exit 100%;
+    }
+  }
+}
+
+@keyframes section-scroll-parallax {
+  from {
+    translate: 0 calc(0px - var(--scroll-parallax-distance, 24px));
+  }
+
+  to {
+    translate: 0 var(--scroll-parallax-distance, 24px);
+  }
+}
+
 @utility site-container {
   @apply mx-auto w-[min(calc(100%_-_var(--figma-gutter)_*_2),1280px)];
 }

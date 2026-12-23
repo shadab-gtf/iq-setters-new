@@ -60,7 +60,6 @@ export function observeTextReveal(
     if (text.some((element) => element.matches(":target"))) return;
 
     const animations: Animation[] = [];
-    const splitBlur = group.dataset.textRevealGroup === "split-blur";
     let position = delay;
 
     for (const element of text) {
@@ -73,20 +72,31 @@ export function observeTextReveal(
         { opacity: 1, transform: "translate3d(0, 0, 0)" },
       ];
       const blur = [{ filter: `blur(${motion.blur}px)` }, { filter: "blur(0px)" }];
-      const keyframes = splitBlur ? movement : movement.map((frame, index) => ({ ...frame, ...blur[index] }));
+      if (words.length) {
+        units.forEach((unit, index) => {
+          animations.push(unit.animate(movement, {
+            duration: motion.duration,
+            delay: position + index * wordStagger,
+            easing: revealEasing,
+            fill: "both",
+          }));
+        });
 
-      units.forEach((unit, index) => {
-        const timing = {
-          duration: motion.duration,
-          delay: position + index * wordStagger,
+        // Keep the same word stagger while painting one blur layer per text element instead of per word.
+        animations.push(element.animate(blur, {
+          duration: motion.duration + Math.min(Math.max(units.length - 1, 0) * wordStagger, 180),
+          delay: position,
           easing: revealEasing,
-        };
-        animations.push(unit.animate(keyframes, { ...timing, fill: "both" }));
-        if (splitBlur) {
-          // Let Chrome composite movement and opacity independently of the blur paint.
-          animations.push(unit.animate(blur, timing));
-        }
-      });
+          fill: "both",
+        }));
+      } else {
+        animations.push(element.animate(movement.map((frame, index) => ({ ...frame, ...blur[index] })), {
+          duration: motion.duration,
+          delay: position,
+          easing: revealEasing,
+          fill: "both",
+        }));
+      }
       position += Math.min(units.length * wordStagger, 180);
     }
 

@@ -91,11 +91,12 @@ export default function LeadJourneySection({ content }: { content: JourneyConten
           aria-hidden="true"
         >
           <SiteImage
-            className="sticky top-0 block h-auto w-full"
+            className="sticky top-0 block h-auto w-full [--scroll-parallax-distance:20px]"
             src={artwork.guides}
             alt=""
             width={1178}
             height={830}
+            data-scroll-parallax
           />
         </div>
 

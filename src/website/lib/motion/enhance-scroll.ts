@@ -1,23 +1,26 @@
+import { gsap } from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Lenis from "lenis";
 import { isSamePageAnchor } from "@/website/utils/isSamePageAnchor";
 
 const pageScrollKeys = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
 
 export function enhanceScroll() {
-  const lenis = new Lenis({
-    autoRaf: true,
-    virtualScroll({ deltaX, deltaY, event }) {
-      if (event.type !== "wheel" || event.ctrlKey || event.defaultPrevented || lenis.isScrolling !== "smooth") return true;
-      if (Math.abs(deltaY) < 1 || Math.abs(deltaY) <= Math.abs(deltaX)) return true;
+  gsap.registerPlugin(ScrollTrigger);
+  // Keep Lenis and ScrollTrigger on the same elapsed-time clock after a busy frame.
+  gsap.ticker.lagSmoothing(0);
 
-      const pending = lenis.targetScroll - lenis.animatedScroll;
-      if (Math.abs(pending) < 1 || Math.sign(pending) === Math.sign(deltaY)) return true;
-      const nested = event.composedPath().some((node) => node instanceof HTMLElement &&
-        node.matches("[data-lenis-prevent], [data-lenis-prevent-vertical], [data-lenis-prevent-wheel]"));
-      if (!nested) lenis.reset();
-      return true;
-    },
+  const lenis = new Lenis({
+    autoRaf: false,
+    // A slightly quicker response avoids the catch-up feeling on wheel reversals.
+    lerp: 0.085,
+    wheelMultiplier: 0.9,
   });
+  const onLenisScroll = () => ScrollTrigger.update();
+  const onGsapTick = (time: number) => lenis.raf(time * 1000);
+
+  lenis.on("scroll", onLenisScroll);
+  gsap.ticker.add(onGsapTick);
 
   function releaseAnchorScroll(event: MouseEvent) {
     if (event.defaultPrevented || event.button !== 0 || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
@@ -48,6 +51,8 @@ export function enhanceScroll() {
   window.addEventListener("keydown", releaseKeyboardScroll);
 
   return () => {
+    gsap.ticker.remove(onGsapTick);
+    lenis.off("scroll", onLenisScroll);
     window.removeEventListener("click", releaseAnchorScroll);
     window.removeEventListener("input", releaseScrollbarScroll, true);
     window.removeEventListener("keydown", releaseKeyboardScroll);

@@ -29,8 +29,9 @@ export default function SupportSection({ content }: SupportProps) {
       className="relative isolate overflow-clip bg-page pt-[clamp(40px,4.2vw,60px)] pb-[clamp(64px,9.73vw,140px)] lg:pt-[216px]"
     >
       <div
-        className="absolute -z-10 h-[649px] w-[max(1440px,141vw)] -translate-1/2 rotate-[16.76deg] overflow-clip opacity-10 top-[51.82%] left-[calc(50%+210px)] [mask-image:linear-gradient(transparent,var(--figma-black)_12%_88%,transparent)] after:absolute after:inset-0 after:[background:linear-gradient(var(--figma-page),transparent_49%,var(--figma-page))]"
+        className="absolute -z-10 h-[649px] w-[max(1440px,141vw)] -translate-1/2 rotate-[16.76deg] overflow-clip opacity-10 top-[51.82%] left-[calc(50%+210px)] [mask-image:linear-gradient(transparent,var(--figma-black)_12%_88%,transparent)] after:absolute after:inset-0 after:[background:linear-gradient(var(--figma-page),transparent_49%,var(--figma-page))] [--scroll-parallax-distance:20px]"
         aria-hidden="true"
+        data-scroll-parallax
       >
         <SiteImage
           src="/design/272fa5ec41109a73.png"
