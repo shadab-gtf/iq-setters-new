@@ -133,7 +133,7 @@
 }
 
 @custom-variant journey-desktop {
-  @media (min-width: 75rem) and (min-height: 50rem) {
+  @media (min-width: 68.75rem) {
     @slot;
   }
 }
