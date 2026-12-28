@@ -1,7 +1,9 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useMenuDisclosure, warmMenuMotion } from "@/website/hooks/useMenuDisclosure";
+import { isActivePath } from "@/website/utils/activeNavigation";
 import type { NavigationItem } from "./DesktopNavigation";
 import styles from "./MegaMenu.module.css";
 
@@ -22,6 +24,7 @@ export function MobileNavigation({ items, action, menuIcon, closeIcon, backIcon,
   const rootRef = useRef<HTMLDivElement>(null);
   const nextFocus = useRef<string | null>(null);
   const open = menu?.open ?? false;
+  const pathname = usePathname();
 
   function dismiss(restoreFocus = false) {
     if (restoreFocus) toggleRef.current?.focus({ preventScroll: true });
@@ -125,12 +128,13 @@ export function MobileNavigation({ items, action, menuIcon, closeIcon, backIcon,
                     {items.map((item) => (
                       <li key={item.label}>
                         {"href" in item ? (
-                          <a className={styles.mobileLink} href={item.href}>{item.label}</a>
+                          <a className={styles.mobileLink} href={item.href} aria-current={isActivePath(pathname, item.activePaths) ? "page" : undefined}>{item.label}</a>
                         ) : (
                           <button
                             type="button"
                             id={`mobile-menu-${item.id}`}
                             className={styles.mobileLink}
+                            data-current={isActivePath(pathname, item.activePaths) || undefined}
                             onClick={() => {
                               nextFocus.current = "mobile-menu-back";
                               setCategory(item);

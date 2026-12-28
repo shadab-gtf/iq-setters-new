@@ -6,17 +6,30 @@ import type { HeaderProps } from "@/website/types/header";
 import logo from "@/public/design/hero-logo.webp";
 import { DesktopNavigation, type NavigationItem } from "./DesktopNavigation";
 import { MegaMenuContent } from "./MegaMenuContent";
+import { HeaderAutoHide } from "./HeaderAutoHide";
 import { MobileNavigation } from "./MobileNavigation";
+import { pagePath } from "@/website/utils/activeNavigation";
+
+/**
+ * Fixed, so it can come back on scroll up. At the top of the page it sits exactly where it always did;
+ * once scrolled it moves up to 16px from the edge on a soft white pill, and slides away while scrolling down.
+ * Only `translate` and the pill opacity animate.
+ */
+const headerScroll = "transition-[translate] duration-[480ms] ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none data-[scrolled]:translate-y-[calc(16px-var(--header-top))] data-[hidden]:data-[scrolled]:translate-y-[calc(-100%-var(--header-top))] before:pointer-events-none before:absolute before:-inset-x-3 before:-inset-y-2 before:-z-10 before:rounded-pill before:bg-white/85 before:opacity-0 before:shadow-[0_8px_30px_var(--figma-shadow-05)] before:backdrop-blur-xl before:transition-opacity before:duration-300 data-[scrolled]:before:opacity-100 desktop:before:-inset-x-6";
 
 const headerEntry = `${entry} [--hero-entry-offset:var(--hero-header-entry-offset,-24px)] focus-within:animate-none`;
 
 export default function Header({ homeHref, navigation, schedule }: HeaderProps) {
-  const items: NavigationItem[] = navigation.map((item) => (
-    "href" in item ? item : { label: item.label, id: item.menu.id, body: <MegaMenuContent content={item.menu} /> }
-  ));
+  // Each item lists the internal pages it owns, so the navigation can mark the current one.
+  const items: NavigationItem[] = navigation.map((item) => {
+    if ("href" in item) return { ...item, activePaths: [pagePath(item.href)].filter((path) => path !== null) };
+    const activePaths = item.menu.groups.flatMap((group) => group.links.map((link) => (link.ownsPage === false ? null : pagePath(link.href)))).filter((path) => path !== null);
+    return { label: item.label, id: item.menu.id, body: <MegaMenuContent content={item.menu} />, activePaths };
+  });
 
   return (
-    <header data-website-header className="site-container absolute top-(--header-top) left-1/2 z-20 grid -translate-x-1/2 grid-cols-[1fr_auto] items-center [--header-top:22px] md:[--header-top:32px] desktop:grid-cols-[1fr_auto_1fr] desktop:[--header-top:60px]">
+    <header data-website-header className={`site-container fixed top-(--header-top) left-1/2 z-20 grid -translate-x-1/2 grid-cols-[1fr_auto] items-center [--header-top:22px] md:[--header-top:32px] desktop:grid-cols-[1fr_auto_1fr] desktop:[--header-top:60px] ${headerScroll}`}>
+      <HeaderAutoHide />
       <a href={homeHref} className={`inline-flex min-h-11 w-fit items-center ${headerEntry}`} aria-label="IQ Setters home">
         <SiteImage src={logo} alt="IQ Setters" width={144} height={27} className="h-auto w-36 max-md:w-[124px]" sizes="(min-width: 768px) 144px, 124px" loading="eager" fetchPriority="low" />
       </a>

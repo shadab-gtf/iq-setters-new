@@ -2,7 +2,38 @@ import "server-only";
 
 import { cache } from "react";
 import type { WebsiteData } from "@/website/types/website";
+import {
+  aboutHeroContent,
+  aboutTechnologyContent,
+  clientsContent,
+  missionContent,
+  teamContent,
+  valuesContent,
+} from "./about/data/aboutData";
+import {
+  applicationContent,
+  careersHeroContent,
+  expectContent,
+  rolesContent,
+} from "./careers/data/careersData";
+import {
+  careersContent,
+  cultureHeroContent,
+  cultureIntroContent,
+  cultureValuesContent,
+  momentsContent,
+} from "./culture/data/cultureData";
+import { getBlogData } from "./blog/blogService";
+import { contactChannelsContent, contactHeroContent, contactMessageContent, contactOfficesContent } from "./contact/data/contactData";
 import { headerContent, footerContent } from "./data/layoutData";
+import { faqBrowserContent, faqContactContent, faqHeroContent } from "./faq/data/faqPageData";
+import {
+  gstContent,
+  itServicesContent,
+  plansContent,
+  pricingFaqContent,
+  pricingHeroContent,
+} from "./pricing/data/pricingData";
 import { automationContent, heroContent } from "./home/data/homeData";
 import { integrationsContent, journeyContent } from "./home/data/journeyData";
 import { faqContent, supportContent, technologyContent } from "./home/data/sectionData";
@@ -22,5 +53,46 @@ export const getWebsiteData = cache(async (): Promise<WebsiteData> => {
         faq: faqContent,
       },
     },
+    about: {
+      hero: aboutHeroContent,
+      technology: aboutTechnologyContent,
+      clients: clientsContent,
+      values: valuesContent,
+      mission: missionContent,
+      team: teamContent,
+      faq: faqContent,
+    },
+    pricing: {
+      hero: pricingHeroContent,
+      plans: plansContent,
+      services: itServicesContent,
+      gst: gstContent,
+      faq: pricingFaqContent,
+    },
+    culture: {
+      hero: cultureHeroContent,
+      intro: cultureIntroContent,
+      values: cultureValuesContent,
+      moments: momentsContent,
+      careers: careersContent,
+    },
+    careers: {
+      hero: careersHeroContent,
+      expect: expectContent,
+      roles: rolesContent,
+      application: applicationContent,
+    },
+    faqs: {
+      hero: faqHeroContent,
+      browser: faqBrowserContent,
+      contact: faqContactContent,
+    },
+    contact: {
+      hero: contactHeroContent,
+      channels: contactChannelsContent,
+      message: contactMessageContent,
+      offices: contactOfficesContent,
+    },
+    blog: await getBlogData(),
   };
 });

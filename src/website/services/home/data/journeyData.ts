@@ -1,3 +1,4 @@
+import { contactHref } from "@/website/services/data/siteLinks";
 import type { IntegrationsContent } from "@/website/types/integrations";
 import type { JourneyContent } from "@/website/types/journey";
 
@@ -40,5 +41,5 @@ export const integrationsContent = {
   platforms: ["Google Ads", "Google", "Facebook", "Instagram", "WhatsApp"],
   closingDescription:
     "Bring every lead source together, simplify your workflows, and turn connected data into better sales opportunities",
-  action: { label: "Get Started today", href: "#contact" },
+  action: { label: "Get Started today", href: contactHref },
 } satisfies IntegrationsContent;

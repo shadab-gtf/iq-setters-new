@@ -1,3 +1,4 @@
+import { loadSmoothScroll } from "@/website/lib/motion/load-smooth-scroll";
 import type { ScrollActivity } from "@/website/types/motion";
 
 export function observeIntegrationFlow() {
@@ -175,25 +176,16 @@ function observeEmblemPlayback(scrolling: boolean) {
 }
 
 export function enableDesktopEnhancements(activity: ScrollActivity) {
-  let startLenis: (() => () => void) | undefined;
   let disposeLenis: (() => void) | undefined;
   let emblems: ReturnType<typeof observeEmblemPlayback>;
   let disposed = false;
 
-  function syncScroll(scrolling: boolean) {
-    if (!scrolling && startLenis) {
-      disposeLenis = startLenis();
-      startLenis = undefined;
-    }
-    emblems?.setScrolling(scrolling);
-  }
+  const unsubscribe = activity.subscribe((scrolling) => emblems?.setScrolling(scrolling));
 
-  const unsubscribe = activity.subscribe(syncScroll);
-
-  void import("@/website/lib/motion/enhance-scroll").then(({ enhanceScroll }) => {
-    if (disposed) return;
-    startLenis = enhanceScroll;
-    if (!activity.isScrolling) syncScroll(false);
+  // Start Lenis as soon as it has loaded, even mid-scroll: it picks up from the current native position,
+  // so waiting for the wheel to stop only made smooth scrolling feel late after a refresh.
+  void loadSmoothScroll().then(({ enhanceScroll }) => {
+    if (!disposed) disposeLenis = enhanceScroll();
   }).catch(() => undefined);
 
   function startEmblems() {

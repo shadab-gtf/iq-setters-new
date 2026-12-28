@@ -3,6 +3,11 @@ import type { CSSProperties } from "react";
 export const colors = {
   red: "#FF0000",
   button: "#E42C00",
+  // Darker steps of the brand red that keep text at WCAG AA contrast (4.5:1).
+  "button-hover": "#C42500",
+  "red-text": "#E00000",
+  // Lightest red surface that still keeps red-text at 4.5:1.
+  "red-tint": "#FFF2F2",
   ink: "#151515",
   nav: "#161616",
   black: "#000000",

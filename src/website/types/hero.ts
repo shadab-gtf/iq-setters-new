@@ -2,8 +2,10 @@ import type { SiteLink } from "@/website/types/navigation";
 
 export interface HeroSectionData {
   eyebrow: string;
-  title: { start: string; accent: string; end: string };
+  /** `afterAccent` sits right after the red accent in the default colour, e.g. a comma. */
+  title: { start: string; accent: string; afterAccent?: string; end: string };
   description: string;
-  metrics: readonly { value: string; label: string }[];
-  actions: { demo: SiteLink; explore: SiteLink };
+  /** Optional: inner pages usually leave these out. */
+  metrics?: readonly { value: string; label: string }[];
+  actions?: { demo: SiteLink; explore: SiteLink };
 }

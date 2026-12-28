@@ -7,6 +7,11 @@ export type MegaMenuIcon =
   | "info" | "target" | "verify" | "team" | "culture" | "work" | "life" | "mail";
 
 export interface MegaMenuLink extends SiteLink {
+  /**
+   * Set false for a stand-in link that points at another section's page (e.g. a topic without its own page
+   * yet that sends people to Contact), so its menu isn't marked current on that page.
+   */
+  ownsPage?: boolean;
   description: string;
   icon: MegaMenuIcon;
 }

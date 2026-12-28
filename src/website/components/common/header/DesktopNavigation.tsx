@@ -1,11 +1,16 @@
 "use client";
 
+import { usePathname } from "next/navigation";
 import { useEffect, useRef, type FocusEvent, type KeyboardEvent, type ReactNode } from "react";
 import { useMenuDisclosure, warmMenuMotion } from "@/website/hooks/useMenuDisclosure";
 import type { SiteLink } from "@/website/types/navigation";
+import { isActivePath } from "@/website/utils/activeNavigation";
 import styles from "./MegaMenu.module.css";
 
-export type NavigationItem = SiteLink | { label: string; id: string; body: ReactNode };
+/** `activePaths`: internal pages this item owns; the item is marked current on them. */
+export type NavigationItem =
+  | (SiteLink & { activePaths?: readonly string[] })
+  | { label: string; id: string; body: ReactNode; activePaths?: readonly string[] };
 
 interface DesktopNavigationProps {
   items: readonly NavigationItem[];
@@ -21,6 +26,7 @@ export function DesktopNavigation({ items, entryClassName, chevron }: DesktopNav
   const mouseOpened = useRef(false);
   const focusPanel = useRef(false);
   const active = menu?.open ? menu.id : null;
+  const pathname = usePathname();
 
   function clearHover() {
     window.clearTimeout(hoverTimer.current);
@@ -119,7 +125,7 @@ export function DesktopNavigation({ items, entryClassName, chevron }: DesktopNav
           if ("href" in item) {
             return (
               <li key={item.label}>
-                <a href={item.href} className={`${styles.desktopLink} ${entryClassName}`} onPointerEnter={(event) => {
+                <a href={item.href} aria-current={isActivePath(pathname, item.activePaths) ? "page" : undefined} className={`${styles.desktopLink} ${entryClassName}`} onPointerEnter={(event) => {
                   if (event.pointerType === "mouse" && !panelRef.current?.contains(document.activeElement)) dismiss();
                 }}>{item.label}</a>
               </li>
@@ -135,6 +141,7 @@ export function DesktopNavigation({ items, entryClassName, chevron }: DesktopNav
                 id={`${panelId}-trigger`}
                 className={`${styles.desktopLink} ${styles.trigger} ${entryClassName}`}
                 aria-expanded={selected}
+                data-current={isActivePath(pathname, item.activePaths) || undefined}
                 aria-controls={menu?.id === item.id ? panelId : undefined}
                 onClick={(event) => {
                   if (selected) dismiss();

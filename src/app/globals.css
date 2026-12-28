@@ -11,12 +11,16 @@
   --animate-integration-beam: integration-beam 4.8s linear var(--integration-beam-phase, 0s) infinite paused;
   --animate-hero-entry: hero-entry var(--hero-entry-duration, 640ms) var(--hero-entry-easing, var(--ease-disclosure)) var(--hero-entry-delay, 0ms) backwards;
   --animate-hero-phrase: hero-phrase var(--hero-phrase-duration, 820ms) var(--ease-disclosure) var(--hero-phrase-delay, 0ms) backwards;
+  --animate-marquee: marquee var(--marquee-duration, 40s) linear infinite;
   --font-sans: var(--font-geist, Arial), Arial, sans-serif;
   --font-weight-light: var(--figma-weight-light);
   --font-weight-normal: var(--figma-weight-regular);
   --font-weight-medium: var(--figma-weight-medium);
   --color-brand-red: var(--figma-red);
   --color-brand-action: var(--figma-button);
+  --color-brand-action-hover: var(--figma-button-hover);
+  --color-brand-red-text: var(--figma-red-text);
+  --color-red-tint: var(--figma-red-tint);
   --color-ink: var(--figma-ink);
   --color-muted: var(--figma-muted);
   --color-nav: var(--figma-nav);
@@ -58,6 +62,17 @@
     }
   }
 
+  /* The track holds its items twice, so moving it by half loops seamlessly. */
+  @keyframes marquee {
+    from {
+      transform: translateX(0);
+    }
+
+    to {
+      transform: translateX(-50%);
+    }
+  }
+
   @keyframes hero-phrase {
     from {
       opacity: 0.7;
@@ -92,6 +107,125 @@
       animation-timeline: view(block);
       animation-range: entry 0% exit 100%;
     }
+  }
+}
+
+/*
+ * Load intro for inner pages. Their hero is short, so the next section is already on screen at load: its reveals
+ * play right after the hero entrance, from the first paint and without waiting for JavaScript, so nothing flashes.
+ * The scroll observers then take over whatever in that section is still below the fold (they set
+ * `animation: none` on it and reveal it on scroll). Values match the observers in src/website/lib/motion.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  [data-hero-variant="page"] + * {
+    --intro: 480ms;
+  }
+
+  [data-hero-variant="page"] + * [data-text-reveal="heading"] {
+    --intro-distance: 22px;
+    --intro-blur: 8px;
+    --intro-duration: 900ms;
+  }
+
+  [data-hero-variant="page"] + * [data-text-reveal="eyebrow"] {
+    --intro-distance: 14px;
+    --intro-blur: 5px;
+    --intro-duration: 650ms;
+  }
+
+  [data-hero-variant="page"] + * [data-text-reveal="copy"] {
+    --intro-distance: 12px;
+    --intro-blur: 3px;
+    --intro-duration: 550ms;
+    --intro-offset: 240ms;
+  }
+
+  [data-hero-variant="page"] + * [data-text-reveal-word] {
+    animation: intro-rise var(--intro-duration, 900ms) cubic-bezier(0.22, 0.1, 0.12, 1)
+      calc(var(--intro) + var(--intro-offset, 0ms) + min(var(--word, 0), 14) * 50ms) backwards;
+  }
+
+  /* One blur layer per text element, as in the scroll reveal. */
+  [data-hero-variant="page"] + * [data-text-reveal]:has([data-text-reveal-word]) {
+    animation: intro-blur var(--intro-duration, 900ms) cubic-bezier(0.22, 0.1, 0.12, 1)
+      calc(var(--intro) + var(--intro-offset, 0ms)) backwards;
+  }
+
+  [data-hero-variant="page"] + * [data-text-reveal]:not(:has([data-text-reveal-word])) {
+    animation:
+      intro-rise var(--intro-duration, 550ms) cubic-bezier(0.22, 0.1, 0.12, 1) calc(var(--intro) + var(--intro-offset, 0ms)) backwards,
+      intro-blur var(--intro-duration, 550ms) cubic-bezier(0.22, 0.1, 0.12, 1) calc(var(--intro) + var(--intro-offset, 0ms)) backwards;
+  }
+
+  [data-hero-variant="page"] + * [data-rise-reveal]:not([data-rise-reveal="line"]) {
+    --intro-distance: 28px;
+    animation: intro-rise 900ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--intro) + 280ms + var(--order, 0) * 90ms) backwards;
+  }
+
+  [data-hero-variant="page"] + * [data-rise-reveal="line"] {
+    animation: intro-line 1100ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--intro) + 200ms + var(--order, 0) * 90ms) backwards;
+  }
+
+  [data-hero-variant="page"] + * [data-rise-item] {
+    --intro-distance: 10px;
+    animation: intro-rise 560ms cubic-bezier(0.22, 1, 0.36, 1) calc(var(--intro) + 500ms + var(--order, 0) * 70ms) backwards;
+  }
+
+  [data-hero-variant="page"] + * [data-clip-reveal] {
+    animation: intro-clip 1050ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--intro) + 240ms + var(--order, 0) * 140ms) backwards;
+  }
+
+  [data-hero-variant="page"] + * [data-clip-reveal="zoom"] {
+    animation-duration: 1400ms;
+    animation-timing-function: cubic-bezier(0.77, 0, 0.175, 1);
+  }
+
+  [data-hero-variant="page"] + * [data-clip-reveal="zoom"] img {
+    animation: intro-zoom 1800ms cubic-bezier(0.23, 1, 0.32, 1) calc(var(--intro) + 240ms + var(--order, 0) * 140ms) backwards;
+  }
+
+  /* Siblings follow one another, like the observers stagger elements entering together. */
+  /* Reset first, so a card's order is not inherited by the rows inside it. Same specificity, so the rules below win. */
+  [data-hero-variant="page"] + * :is([data-rise-reveal], [data-rise-item], [data-clip-reveal]) { --order: 0; }
+  [data-hero-variant="page"] + * :nth-child(2 of [data-rise-reveal], [data-rise-item], [data-clip-reveal]) { --order: 1; }
+  [data-hero-variant="page"] + * :nth-child(3 of [data-rise-reveal], [data-rise-item], [data-clip-reveal]) { --order: 2; }
+  [data-hero-variant="page"] + * :nth-child(4 of [data-rise-reveal], [data-rise-item], [data-clip-reveal]) { --order: 3; }
+  [data-hero-variant="page"] + * :nth-child(5 of [data-rise-reveal], [data-rise-item], [data-clip-reveal]) { --order: 4; }
+  [data-hero-variant="page"] + * :nth-child(n + 6 of [data-rise-reveal], [data-rise-item], [data-clip-reveal]) { --order: 5; }
+}
+
+@keyframes intro-rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--intro-distance, 28px), 0);
+  }
+}
+
+@keyframes intro-blur {
+  from {
+    filter: blur(var(--intro-blur, 3px));
+  }
+}
+
+@keyframes intro-line {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes intro-clip {
+  from {
+    clip-path: inset(100% -32px 0 -32px);
+  }
+
+  to {
+    clip-path: inset(-32px);
+  }
+}
+
+@keyframes intro-zoom {
+  from {
+    transform: scale(1.12);
   }
 }
 
@@ -135,5 +269,174 @@
 @custom-variant journey-desktop {
   @media (min-width: 68.75rem) {
     @slot;
+  }
+}
+
+/* A full-screen sheet (such as a job description) holds the page still underneath it. */
+html[data-sheet-open] {
+  overflow: hidden;
+}
+
+/*
+ * Rich-text article bodies (sanitised HTML from blog content). Styled by element, since the HTML carries no
+ * classes: headings, paragraphs, links, quotes, images, tables and lists, where an unordered list is a
+ * checklist with red ticks.
+ */
+@layer components {
+  .article-content {
+    font-size: clamp(16px, 1.25vw, 18px);
+    line-height: 1.7;
+    font-weight: 300;
+    color: color-mix(in srgb, var(--figma-ink) 85%, transparent);
+    overflow-wrap: anywhere;
+
+    & > :first-child {
+      margin-top: 0;
+    }
+
+    & h2,
+    & h3,
+    & h4 {
+      margin-top: clamp(36px, 3.6vw, 56px);
+      margin-bottom: 16px;
+      font-weight: 400;
+      color: var(--figma-ink);
+      letter-spacing: -0.015em;
+    }
+
+    & h2 {
+      font-size: clamp(24px, 2.4vw, 34px);
+      line-height: 1.25;
+    }
+
+    & h3 {
+      font-size: clamp(20px, 1.8vw, 26px);
+      line-height: 1.3;
+    }
+
+    & p {
+      margin-top: 20px;
+    }
+
+    & h2 + p,
+    & h3 + p {
+      margin-top: 0;
+    }
+
+    & strong,
+    & b {
+      font-weight: 500;
+      color: var(--figma-ink);
+    }
+
+    & a {
+      color: var(--figma-red-text);
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
+    }
+
+    & a:hover {
+      text-decoration-thickness: 2px;
+    }
+
+    & a:focus-visible {
+      outline: 2px solid var(--figma-navy);
+      outline-offset: 2px;
+      border-radius: 2px;
+    }
+
+    & ul {
+      display: grid;
+      gap: 14px;
+      margin-top: 24px;
+      padding: clamp(20px, 2.4vw, 32px);
+      border-radius: var(--figma-radius-20);
+      background: var(--figma-page);
+      color: var(--figma-ink);
+      list-style: none;
+    }
+
+    & ul > li {
+      position: relative;
+      padding-left: 38px;
+    }
+
+    & ul > li::before {
+      content: "";
+      position: absolute;
+      top: 0.2em;
+      left: 0;
+      width: 24px;
+      height: 24px;
+      border-radius: 9999px;
+      background:
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m5 12.5 4.5 4.5L19 7.5'/%3E%3C/svg%3E")
+          center / 14px no-repeat,
+        var(--figma-red);
+    }
+
+    & ol {
+      margin-top: 24px;
+      padding-left: 1.4em;
+      list-style: decimal;
+    }
+
+    & ol > li + li {
+      margin-top: 10px;
+    }
+
+    & ol > li::marker {
+      color: var(--figma-red-text);
+    }
+
+    & blockquote {
+      margin-top: 32px;
+      padding-left: 24px;
+      border-left: 3px solid var(--figma-red);
+      font-size: clamp(19px, 1.6vw, 22px);
+      color: var(--figma-ink);
+    }
+
+    & img {
+      max-width: 100%;
+      height: auto;
+      margin-top: 32px;
+      border-radius: var(--figma-radius-20);
+    }
+
+    & figcaption {
+      margin-top: 10px;
+      font-size: 14px;
+      color: var(--figma-muted);
+    }
+
+    & hr {
+      margin-block: 40px;
+      border-color: var(--figma-stat-border);
+    }
+
+    & code {
+      padding: 2px 6px;
+      border-radius: 6px;
+      background: var(--figma-page);
+      font-size: 0.9em;
+    }
+
+    & table {
+      display: block;
+      max-width: 100%;
+      margin-top: 28px;
+      overflow-x: auto;
+      border-collapse: collapse;
+      font-size: 15px;
+    }
+
+    & th,
+    & td {
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--figma-stat-border);
+      text-align: left;
+    }
   }
 }

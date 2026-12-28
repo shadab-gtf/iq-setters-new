@@ -4,6 +4,7 @@ import { useEffect } from "react";
 import { observeTextReveal } from "@/website/lib/motion/animate-section-text";
 import { enableDesktopEnhancements, observeIntegrationFlow, observeSupportDial } from "@/website/lib/motion/home-observers";
 import { observeClipReveal } from "@/website/lib/motion/observe-clip-reveal";
+import { observeRiseReveal } from "@/website/lib/motion/observe-rise-reveal";
 import { observeAutomationReveal } from "@/website/lib/motion/reveal-automation";
 import { observeScrollActivity } from "@/website/lib/motion/scroll-activity";
 
@@ -13,6 +14,7 @@ export function useHomeScrollEnhancements() {
     const desktop = window.matchMedia("(min-width: 65.625rem) and (pointer: fine)");
     const revealedText = new WeakSet<Element>();
     const revealedArtwork = new WeakSet<Element>();
+    const risen = new WeakSet<Element>();
     let dispose: (() => void) | undefined;
 
     function configure() {
@@ -27,6 +29,7 @@ export function useHomeScrollEnhancements() {
       const stopDial = observeSupportDial();
       const stopTextReveal = observeTextReveal(revealedText, main);
       const stopArtReveal = observeClipReveal(main, revealedArtwork);
+      const stopRise = observeRiseReveal(main, risen);
       let stopDesktop: (() => void) | undefined;
 
       function configureDesktop() {
@@ -47,6 +50,7 @@ export function useHomeScrollEnhancements() {
       dispose = () => {
         desktop.removeEventListener("change", configureDesktop);
         stopDesktop?.();
+        stopRise?.();
         stopArtReveal?.();
         stopTextReveal?.();
         stopDial?.();

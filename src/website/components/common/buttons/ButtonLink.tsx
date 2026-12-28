@@ -23,7 +23,7 @@ export function ButtonLink({
     >
       {animateLabel && typeof children === "string" ? <ButtonLabel>{children}</ButtonLabel> : children}
       <SiteImage
-        src={variant === "secondary" ? "/design/97c3f94d5bb667c0.svg" : "/design/033aaf9c2fd26b98.svg"}
+        src={variant === "primary" ? "/design/033aaf9c2fd26b98.svg" : "/design/97c3f94d5bb667c0.svg"}
         width={12}
         height={8}
         alt=""

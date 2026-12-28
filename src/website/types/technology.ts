@@ -12,5 +12,6 @@ export interface TechnologyContent {
   title: string;
   description: string;
   stats: readonly TechnologyStat[];
-  action: SiteLink;
+  /** Optional call to action below the cards. */
+  action?: SiteLink;
 }

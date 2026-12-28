@@ -1,6 +1,8 @@
 // Leave room for the card shadow as the clip opens and hands back to normal CSS.
 const closed = "inset(100% -32px 0 -32px)";
 const open = "inset(-32px)";
+const easing = "cubic-bezier(0.23, 1, 0.32, 1)";
+const photoEasing = "cubic-bezier(0.77, 0, 0.175, 1)";
 
 export function observeClipReveal(root: ParentNode, seen: WeakSet<Element>) {
   if (typeof Element.prototype.animate !== "function" || !CSS.supports("clip-path", closed)) return;
@@ -33,21 +35,33 @@ export function observeClipReveal(root: ParentNode, seen: WeakSet<Element>) {
       observer.unobserve(trigger);
       triggers.delete(trigger);
       const stagger = delay;
-      delay += 85;
+      delay += target.dataset.clipReveal === "zoom" ? 140 : 85;
+      // `data-clip-reveal="zoom"` (photos): the image also settles from a slight zoom while the clip opens.
+      const zoom = target.dataset.clipReveal === "zoom";
       const play = () => {
         if (disposed) return;
-        const animation = target.animate([
+        // Photos use an even ease-in-out so the edge visibly travels up the frame instead of snapping open.
+        const animations = [target.animate([
           { clipPath: closed },
           { clipPath: open },
         ], {
-          duration: 1050,
+          duration: zoom ? 1400 : 1050,
           delay: stagger,
-          easing: "cubic-bezier(0.23, 1, 0.32, 1)",
+          easing: zoom ? photoEasing : easing,
           fill: "backwards",
-        });
-        active.add(animation);
+        })];
+        const photo = zoom ? target.querySelector("img") : null;
+        if (photo) {
+          animations.push(photo.animate([
+            { transform: "scale(1.12)" },
+            { transform: "scale(1)" },
+          ], { duration: 1800, delay: stagger, easing, fill: "backwards" }));
+        }
         restore(target);
-        void animation.finished.then(() => active.delete(animation), () => active.delete(animation));
+        for (const animation of animations) {
+          active.add(animation);
+          void animation.finished.then(() => active.delete(animation), () => active.delete(animation));
+        }
       };
 
       const image = target.querySelector("img");
@@ -70,6 +84,10 @@ export function observeClipReveal(root: ParentNode, seen: WeakSet<Element>) {
       // The layout slot stays observable while the card surface is clipped.
       triggers.set(trigger, surface);
       pending.set(surface, surface.style.clipPath);
+      // Hand the surface from the CSS load intro (globals.css) to the scroll trigger.
+      surface.style.animation = "none";
+      const photo = surface.querySelector("img");
+      if (photo) photo.style.animation = "none";
       surface.style.clipPath = closed;
       observer.observe(trigger);
     }

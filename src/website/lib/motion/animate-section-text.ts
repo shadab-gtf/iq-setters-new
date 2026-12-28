@@ -41,6 +41,9 @@ export function observeTextReveal(
     const text = getRevealTargets(group);
     for (const element of text) {
       pendingOpacity.set(element, element.style.opacity);
+      // Hand the text from the CSS load intro (globals.css) to the scroll trigger.
+      element.style.animation = "none";
+      element.querySelectorAll<HTMLElement>("[data-text-reveal-word]").forEach((word) => { word.style.animation = "none"; });
       element.style.opacity = "0";
     }
     targets.set(group, text);

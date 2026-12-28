@@ -1,10 +1,9 @@
 import "server-only";
 
 import type { HeaderProps } from "@/website/types/header";
-import { demoHref, pricingHref, productUrl } from "./siteLinks";
+import { blogHref, careersHref, contactHref, demoHref, faqsHref, pricingHref, productUrl } from "./siteLinks";
 
 const website = "https://www.iqsetters.com";
-const contactHref = "/#contact";
 
 export const headerContent: HeaderProps = {
   homeHref: "/#top",
@@ -44,7 +43,7 @@ export const headerContent: HeaderProps = {
               { label: "For Builders", description: "Run every project's leads from one place", icon: "buildings", href: "/#journey" },
               { label: "For Developers", description: "Track enquiries from first call to booking", icon: "developer", href: "/#journey" },
               { label: "For Agencies", description: "Manage leads for several clients at once", icon: "agency", href: "/#journey" },
-              { label: "Channel Partners", description: "Work together with your partner network", icon: "partners", href: contactHref },
+              { label: "Channel Partners", description: "Work together with your partner network", icon: "partners", href: contactHref, ownsPage: false },
             ],
           },
           {
@@ -64,10 +63,10 @@ export const headerContent: HeaderProps = {
         groups: [{
           label: "Learn",
           links: [
-            { label: "Blog", description: "Articles on real estate sales and CRM", icon: "blog", href: website + "/blog" },
+            { label: "Blog", description: "Ideas on websites, SEO, apps and growth", icon: "blog", href: blogHref },
             { label: "Case Studies", description: "How teams use IQSetters", icon: "chart", href: website + "/case-studies" },
-            { label: "FAQs", description: "Answers to common questions", icon: "question", href: "/#faq" },
-            { label: "Tax Benefits", description: "What you can claim when you buy software", icon: "receipt", href: contactHref },
+            { label: "FAQs", description: "Answers to common questions", icon: "question", href: faqsHref },
+            { label: "Tax Benefits", description: "What you can claim when you buy software", icon: "receipt", href: contactHref, ownsPage: false },
           ],
         }],
         promo: {
@@ -85,7 +84,7 @@ export const headerContent: HeaderProps = {
           {
             label: "Company",
             links: [
-              { label: "About Us", description: "Who we are, since 2019", icon: "info", href: website + "/company" },
+              { label: "About Us", description: "Who we are, since 2019", icon: "info", href: "/about" },
               { label: "Mission & Values", description: "What drives our work", icon: "target", href: website + "/mission-values" },
               { label: "Why Choose Us", description: "What makes IQSetters different", icon: "verify", href: website + "/why-choose-us" },
               { label: "Our Team", description: "The people behind IQSetters", icon: "team", href: website + "/our-team" },
@@ -94,8 +93,8 @@ export const headerContent: HeaderProps = {
           {
             label: "Careers",
             links: [
-              { label: "Work Culture", description: "How we work together", icon: "culture", href: website + "/work-culture" },
-              { label: "Work With Us", description: "Open roles and applications", icon: "work", href: website + "/work-with-us" },
+              { label: "Work Culture", description: "How we work together", icon: "culture", href: "/work-culture" },
+              { label: "Work With Us", description: "Open roles and applications", icon: "work", href: careersHref },
               { label: "Life at iQSetters", description: "Moments we've celebrated", icon: "life", href: website + "/life-at-iqsetters" },
               { label: "Contact Us", description: "Offices, phones and email", icon: "mail", href: contactHref },
             ],

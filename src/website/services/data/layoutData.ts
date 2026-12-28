@@ -1,7 +1,7 @@
 import "server-only";
 
 import type { FooterData } from "@/website/types/footer";
-import { demoHref, pricingHref, productUrl } from "./siteLinks";
+import { blogHref, contactHref, demoHref, pricingHref, productUrl } from "./siteLinks";
 
 export { headerContent } from "./headerData";
 
@@ -49,12 +49,12 @@ export const footerContent: FooterData = {
     {
       name: "Company",
       entries: [
-        { label: "About Us", href: "/#technology" },
+        { label: "About Us", href: "/about" },
         { label: "Pricing", href: pricingHref },
         { label: "Case Studies", href: "https://www.iqsetters.com/case-studies" },
-        { label: "Resources & Blogs", href: "https://www.iqsetters.com/blog" },
+        { label: "Resources & Blogs", href: blogHref },
         { label: "Book A Demo", href: demoHref },
-        { label: "Contact Us", href: "/#contact" },
+        { label: "Contact Us", href: contactHref },
       ],
     },
   ],
