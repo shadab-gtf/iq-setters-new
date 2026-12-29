@@ -1,11 +1,21 @@
 import "server-only";
 
 import type { FooterData } from "@/website/types/footer";
-import { blogHref, contactHref, demoHref, pricingHref, productUrl } from "./siteLinks";
+import {
+  aboutHref,
+  blogHref,
+  comingSoonHrefs as soon,
+  contactHref,
+  demoHref,
+  postSalesHref,
+  pricingHref,
+  privacyPolicyHref,
+  refundPolicyHref,
+  termsHref,
+} from "./siteLinks";
 
 export { headerContent } from "./headerData";
 
-const termsUrl = "https://www.iqsetters.com/terms-of-use.html";
 const homeHref = "/#top";
 
 export const footerContent: FooterData = {
@@ -28,30 +38,30 @@ export const footerContent: FooterData = {
     {
       name: "Products",
       entries: [
-        { label: "IQLMS Platform", href: productUrl },
-        { label: "IQLMS Pre-Sales", href: productUrl },
-        { label: "Post-Sales LMS", href: "https://www.iqsetters.com/post-sales-crm-real-estate" },
-        { label: "IQLMS & IQLMS Lite Apps", href: "https://play.google.com/store/apps/details?id=com.iqlms" },
-        { label: "HRMS", href: "https://www.iqsetters.com/hrm" },
-        { label: "WhatsApp Business API", href: "https://iqsetters.com/whatsapp-business-api" },
+        { label: "IQLMS Platform", href: soon.platform },
+        { label: "IQLMS Pre-Sales", href: soon.preSales },
+        { label: "Post-Sales LMS", href: postSalesHref },
+        { label: "IQLMS & IQLMS Lite Apps", href: soon.apps },
+        { label: "HRMS", href: soon.hrms },
+        { label: "WhatsApp Business API", href: soon.whatsapp },
       ],
     },
     {
       name: "Solutions",
       entries: [
-        { label: "For Builders", href: "/#journey" },
-        { label: "For Developers", href: "/#journey" },
-        { label: "For Agencies", href: "/#journey" },
-        { label: "Channel Partners" },
-        { label: "IT & Tech Services", href: "https://www.iqsetters.com/" },
+        { label: "For Builders", href: soon.builders },
+        { label: "For Developers", href: soon.developers },
+        { label: "For Agencies", href: soon.agencies },
+        { label: "Channel Partners", href: soon.channelPartners },
+        { label: "IT & Tech Services", href: soon.itServices },
       ],
     },
     {
       name: "Company",
       entries: [
-        { label: "About Us", href: "/about" },
+        { label: "About Us", href: aboutHref },
         { label: "Pricing", href: pricingHref },
-        { label: "Case Studies", href: "https://www.iqsetters.com/case-studies" },
+        { label: "Case Studies", href: soon.caseStudies },
         { label: "Resources & Blogs", href: blogHref },
         { label: "Book A Demo", href: demoHref },
         { label: "Contact Us", href: contactHref },
@@ -59,9 +69,10 @@ export const footerContent: FooterData = {
     },
   ],
   policies: [
-    { label: "Privacy Policy", href: "https://www.iqsetters.com/privacy-policy.html" },
-    { label: "Disclaimer", href: termsUrl },
-    { label: "Terms & Conditions", href: termsUrl },
+    { label: "Privacy Policy", href: privacyPolicyHref },
+    { label: "Disclaimer", href: `${termsHref}#disclaimer-of-guarantees` },
+    { label: "Terms & Conditions", href: termsHref },
+    { label: "Refund Policy", href: refundPolicyHref },
   ],
   social: [
     { label: "LinkedIn", href: "https://www.linkedin.com/company/official-iqsetters/" },

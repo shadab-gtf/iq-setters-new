@@ -1,7 +1,7 @@
 import type { FaqContent } from "@/website/types/faq";
 import type { SupportContent } from "@/website/types/support";
 import type { TechnologyContent } from "@/website/types/technology";
-import { productUrl } from "../../data/siteLinks";
+import { aboutHref } from "../../data/siteLinks";
 
 export const technologyContent: TechnologyContent = {
   accent: "Trusted Technology",
@@ -30,7 +30,7 @@ export const technologyContent: TechnologyContent = {
       description: "Reliable cloud infrastructure for daily sales and field operations",
     },
   ],
-  action: { label: "Know More", href: productUrl },
+  action: { label: "Know More", href: aboutHref },
 };
 
 export const supportContent: SupportContent = {

@@ -25,8 +25,15 @@ import {
 } from "./culture/data/cultureData";
 import { getBlogData } from "./blog/blogService";
 import { contactChannelsContent, contactHeroContent, contactMessageContent, contactOfficesContent } from "./contact/data/contactData";
+import { comingSoonContent } from "./data/comingSoonData";
 import { headerContent, footerContent } from "./data/layoutData";
 import { faqBrowserContent, faqContactContent, faqHeroContent } from "./faq/data/faqPageData";
+import { notFoundContent } from "./data/notFoundData";
+import { postSalesPageContent } from "./products/data/postSalesData";
+import { productsPageContent } from "./products/data/productsData";
+import { privacyPageContent } from "./legal/data/privacyData";
+import { refundPageContent } from "./legal/data/refundData";
+import { termsPageContent } from "./legal/data/termsData";
 import {
   gstContent,
   itServicesContent,
@@ -93,6 +100,13 @@ export const getWebsiteData = cache(async (): Promise<WebsiteData> => {
       message: contactMessageContent,
       offices: contactOfficesContent,
     },
+    products: productsPageContent,
+    postSales: postSalesPageContent,
+    notFound: notFoundContent,
+    comingSoon: comingSoonContent,
+    terms: termsPageContent,
+    refund: refundPageContent,
+    privacy: privacyPageContent,
     blog: await getBlogData(),
   };
 });
