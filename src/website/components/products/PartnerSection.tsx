@@ -1,6 +1,7 @@
 import { Card } from "@/website/components/common/Card";
 import OverviewHeader from "@/website/components/common/typography/OverviewHeader";
-import { PartnerArt } from "@/website/components/products/PartnerArt";
+import { PartnerArt, partnerCardClass } from "@/website/components/products/PartnerArt";
+import { PartnerMotion } from "@/website/components/products/PartnerMotion";
 import type { PartnerContent } from "@/website/types/products";
 
 /** Wide, narrow / narrow, wide: the two rows mirror each other on desktop. */
@@ -17,11 +18,9 @@ export default function PartnerSection({ content }: { content: PartnerContent })
               as="li"
               key={card.title}
               data-rise-reveal
-              className={`${spans[index]} flex flex-col overflow-hidden border border-(--figma-stat-art-border) bg-[linear-gradient(180deg,color-mix(in_srgb,var(--figma-navy)_8%,var(--figma-page)),var(--figma-page)_72%)] [--card-radius:var(--figma-radius-20)]`}
+              className={`${spans[index]} ${partnerCardClass} flex flex-col overflow-hidden border border-(--figma-stat-art-border) bg-[linear-gradient(180deg,color-mix(in_srgb,var(--figma-navy)_8%,var(--figma-page)),var(--figma-page)_72%)] [--card-radius:var(--figma-radius-20)]`}
             >
-              <div aria-hidden="true" className="h-[232px] select-none">
-                <PartnerArt art={card.art} />
-              </div>
+              <PartnerArt art={card.art} />
               <div className="px-7 pt-4 pb-8">
                 <h3 className="text-[clamp(20px,1.7vw,23px)]/[1.3] font-normal text-ink">{card.title}</h3>
                 <p className="mt-3 max-w-[400px] text-[15px]/[23px] font-light text-muted">{card.description}</p>
@@ -29,6 +28,7 @@ export default function PartnerSection({ content }: { content: PartnerContent })
             </Card>
           ))}
         </ul>
+        <PartnerMotion sectionId="partner" />
       </div>
     </section>
   );

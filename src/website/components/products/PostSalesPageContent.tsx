@@ -15,7 +15,7 @@ export default function PostSalesPageContent({ data }: { data: PostSalesPageData
     <>
       <HeroSection variant="page" content={data.hero} />
       <BookingFlowSection content={data.booking} />
-      <AutomationSection content={data.automation} />
+      <AutomationSection content={data.automation} compactTop />
       <IntegrationsSection content={data.integrations} />
       <ValuesSection content={data.values} tone="blush" />
       <PartnerSection content={data.partner} />

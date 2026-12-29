@@ -7,6 +7,7 @@ import logo from "@/public/design/hero-logo.webp";
 import { DesktopNavigation, type NavigationItem } from "./DesktopNavigation";
 import { MegaMenuContent } from "./MegaMenuContent";
 import { HeaderAutoHide } from "./HeaderAutoHide";
+import { DemoEnquiry } from "@/website/components/common/enquiry/DemoEnquiry";
 import { MobileNavigation } from "./MobileNavigation";
 import { pagePath } from "@/website/utils/activeNavigation";
 
@@ -30,6 +31,7 @@ export default function Header({ homeHref, navigation, schedule }: HeaderProps) 
   return (
     <header data-website-header className={`site-container fixed top-(--header-top) left-1/2 z-20 grid -translate-x-1/2 grid-cols-[1fr_auto] items-center [--header-top:22px] md:[--header-top:32px] desktop:grid-cols-[1fr_auto_1fr] desktop:[--header-top:60px] ${headerScroll}`}>
       <HeaderAutoHide />
+      <DemoEnquiry triggerHref={schedule.href} />
       <a href={homeHref} className={`inline-flex min-h-11 w-fit items-center ${headerEntry}`} aria-label="IQ Setters home">
         <SiteImage src={logo} alt="IQ Setters" width={144} height={27} className="h-auto w-36 max-md:w-[124px]" sizes="(min-width: 768px) 144px, 124px" loading="eager" fetchPriority="low" />
       </a>

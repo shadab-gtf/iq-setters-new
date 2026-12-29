@@ -10,6 +10,8 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     agentUpgrade: false,
+    // Unknown addresses get a standalone 404 (app/global-not-found.tsx) instead of one embedded in every page.
+    globalNotFound: true,
     // Job applications carry a CV of up to 5 MB; the default 1 MB limit would reject most of them.
     serverActions: { bodySizeLimit: "6mb" },
   },

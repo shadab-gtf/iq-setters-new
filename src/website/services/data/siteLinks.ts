@@ -9,7 +9,8 @@ export const termsHref = "/terms-of-use";
 export const privacyPolicyHref = "/privacy-policy";
 export const refundPolicyHref = "/refund-policy";
 export const supportEmail = "support@iqsetters.com";
-export const demoHref = "mailto:sales@iqsetters.com?subject=IQSetters%20Demo";
+/** Opens the enquiry dialog; without JavaScript it lands on the contact form. */
+export const demoHref = "/contact#message";
 
 /** Live product pages. */
 export const productsHref = "/products";

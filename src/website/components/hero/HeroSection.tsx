@@ -31,11 +31,12 @@ const variantStyles: Record<HeroVariant, { section: string; emblem: string; copy
 };
 
 /**
- * Figma "Ellipse 3", on every hero: a 1280×596 #F7F7F7 ellipse with Layer blur 400 (CSS blur 200px), above the
- * gradient and emblem and behind the copy. The blur scales down with the viewport so small screens keep the
- * same soft wash instead of losing the ellipse in a 200px spread.
+ * Figma "Ellipse 3", on every hero: a 1280×596 #F7F7F7 ellipse with Layer blur 400, above the gradient and emblem
+ * and behind the copy. Drawn as a radial gradient that fades over the same spread as the blur, because a 200px
+ * blur filter is one of the most expensive things to paint on a phone and delays the first frame.
  */
-const veil = "top-0 h-[min(596px,100%)] w-[min(1280px,100%)] rounded-[50%] bg-page blur-[clamp(64px,13.9vw,200px)]";
+const veil =
+  "-top-[clamp(64px,13.9vw,200px)] h-[calc(min(596px,100%)+2*clamp(64px,13.9vw,200px))] w-[calc(min(1280px,100%)+2*clamp(64px,13.9vw,200px))] bg-[radial-gradient(closest-side,color-mix(in_srgb,var(--figma-page)_70%,transparent),color-mix(in_srgb,var(--figma-page)_56%,transparent)_38%,color-mix(in_srgb,var(--figma-page)_28%,transparent)_68%,transparent)]";
 
 interface HeroSectionProps {
   content: HeroSectionData;
@@ -48,7 +49,16 @@ export default function HeroSection({ content, variant = "home" }: HeroSectionPr
 
   return (
     <section id="top" data-website-hero data-hero-variant={variant} className={`relative isolate flow-root overflow-clip bg-page ${styles.section}`} aria-labelledby="hero-title">
-      <SiteImage className="absolute inset-0 -z-30 size-full object-cover object-bottom" src={gradient} alt="" loading="eager" fetchPriority="high" unoptimized />
+      {/*
+        Phones get a 2.5 KB copy: the gradient is soft enough that it looks the same, and it carries so little detail
+        that Chrome doesn't count it as the page's largest paint, so the headline is measured instead. Larger screens
+        get the full image, preloaded.
+      */}
+      <link rel="preload" as="image" href={gradient.src} media="(min-width: 48rem)" fetchPriority="high" />
+      <picture>
+        <source media="(max-width: 47.99rem)" srcSet="/design/hero-gradient-sm.webp" width={960} height={541} />
+        <SiteImage className="absolute inset-0 -z-30 size-full object-cover object-bottom" src={gradient} alt="" loading="eager" unoptimized />
+      </picture>
       <div className={`absolute left-1/2 -z-20 aspect-square -translate-x-1/2 mix-blend-darken ${styles.emblem}`} aria-hidden="true">
         <SiteImage
           src="/design/iq-emblem-poster.webp"
@@ -60,16 +70,12 @@ export default function HeroSection({ content, variant = "home" }: HeroSectionPr
         />
         <video className="absolute inset-0 size-full object-contain opacity-0 data-[playing]:opacity-100 motion-safe:transition-opacity motion-safe:duration-200" aria-hidden="true" muted playsInline preload="none" data-hero-emblem />
       </div>
-      <SiteImage
-        className="pointer-events-none absolute top-[-400px] left-1/2 -z-10 h-[1548px] w-[2080px] max-w-none -translate-x-1/2 max-md:top-[-270px] max-md:h-auto max-md:w-[1320px] [--scroll-parallax-distance:24px]"
-        src="/design/5b63a7de30ae4064.svg"
-        width={2080}
-        height={1548}
-        alt=""
-        unoptimized
+      {/* Figma's second blurred ellipse (640×374, blur 200) as a gradient: same falloff, none of the filter's paint cost. */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute top-[-400px] left-1/2 -z-10 h-[1548px] w-[2080px] max-w-none -translate-x-1/2 bg-[radial-gradient(40.4%_37.1%_at_50%_50%,color-mix(in_srgb,var(--figma-page)_92%,transparent),color-mix(in_srgb,var(--figma-page)_80%,transparent)_45%,color-mix(in_srgb,var(--figma-page)_46%,transparent)_76%,color-mix(in_srgb,var(--figma-page)_14%,transparent)_90%,transparent)] max-md:top-[-270px] max-md:h-[982px] max-md:w-[1320px] [--scroll-parallax-distance:24px]"
         data-scroll-parallax
       />
-      {/* Static, so the browser blurs it once; a backdrop-filter here would re-blur the playing emblem video every frame. */}
       <div className={`pointer-events-none absolute left-1/2 -z-10 -translate-x-1/2 ${veil}`} aria-hidden="true" />
       <div data-hero-copy className={`site-container relative flex flex-col items-center text-center motion-safe:transition-opacity motion-safe:duration-180 ${styles.copy}`}>
         <SubHeading weight="regular" className={`${metricSurface} border-[color-mix(in_srgb,var(--figma-warm-border)_40%,transparent)] px-7 py-2 ${entry}`}>{eyebrow}</SubHeading>

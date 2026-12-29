@@ -19,9 +19,8 @@ export function NotFoundView({ content }: { content: NotFoundContent }) {
         className="absolute inset-x-0 bottom-0 -z-10 h-[62%] w-full object-cover object-bottom opacity-80 [mask-image:linear-gradient(to_bottom,transparent,black_55%)]"
         src={gradient}
         alt=""
-        sizes="100vw"
         loading="eager"
-        fetchPriority="high"
+        unoptimized
       />
 
       <div className="site-container flex flex-col items-center pt-[clamp(128px,11vw,168px)] pb-[clamp(56px,7vw,104px)] text-center">
